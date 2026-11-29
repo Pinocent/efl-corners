@@ -209,10 +209,12 @@ their running record).
   1 over the price, whichever legs make it, so the legs were chosen for how
   well their chances held up.
 - **Long shot: huge price, rarely lands, small stake only.** Legs of 20-40%
-  (`LONG_BAND`), one per match, most likely first, until the fair price passes
-  100/1 (decimal 101, `LONG_ODDS`); the last leg is the most likely one that
-  gets it there, so the price is only just past 100/1, not further (a bigger
-  price only makes it rarer). Normally five legs, fair price 101-135. Leg types
+  (`LONG_BAND`), one per match, most likely first, until one more leg can take
+  the fair price past 60/1 (decimal 61, `LONG_ODDS`); that last leg comes from
+  20-60% (`LONG_FINISH`) and is the most likely one that gets there, so the
+  price is only just past 60/1 (a bigger price only makes it rarer). Normally
+  five legs, fair price about 65/1 (65-88 decimal); replayed 2018-26 it landed
+  6 of 362 gameweeks, model 1.5%. Leg types
   (`LONG_KINDS`) are those whose chances held up at 10-60% on the same test as
   above: team and total lines such as dog -1.5/-2.5/-3.5, fav 7+/8+/9+,
   over 11.5-14.5, under 7.5-9.5, both 4+. Several shapes were backtested
@@ -221,7 +223,7 @@ their running record).
   most gameweeks (120 of 133), with the fewest legs, so the least bookmaker
   margin. It landed once in each of 2024-25 and 2025-26 (2 of 120 built
   gameweeks, the model says 0.97% each), and 3 of 362 over the six seasons.
-  Expect a landing roughly once in a hundred gameweeks and nothing in most
+  Expect a landing roughly once in 65 gameweeks and nothing in most
   seasons. "£1 returns about £X" on the card is at fair odds; Sky Bet pays
   less, as its margin comes off every leg.
 - **Fair prices only.** Neither the Medium nor the Long shot has a Sky Bet price
@@ -234,8 +236,8 @@ their running record).
   frozen in the predictions log (`eh`, `ea`), so the record to date was built
   for every earlier gameweek this season in the same way as the live accas
   (nothing extra is stored): banker 69 of 78 legs landed, 13 of 20 gameweeks;
-  medium 84 of 114 legs, 3 of 18 gameweeks; long shot 41 of 102 legs, 1 of 21
-  gameweeks. Changing a band or leg list changes that record retroactively.
+  medium 84 of 114 legs, 3 of 18 gameweeks; the long shot's record is on the
+  board (it was rebuilt when its target moved to 60/1). Changing a band or leg list changes that record retroactively.
 
 ## Goal-difference form (tested, off)
 

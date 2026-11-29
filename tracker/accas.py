@@ -31,7 +31,7 @@ up out of sample, and each acca takes one leg per match:
   Medium     6 legs, each 60-75% (the match's most likely whitelisted leg in
              that band), the six most likely. Fair price about 4/1 to 6/1.
   Long shot  legs of 20-40% from the wider whitelist, most likely first, the
-             last leg picked so the fair price is just past 100/1.
+             last leg picked so the fair price is just past 60/1.
 
 Back-test (walk-forward replay, 2024-25 and 2025-26, ~64 gameweeks each):
 see README. Every leg type is checked on both seasons; fair odds are only
@@ -56,7 +56,8 @@ CORNER_MARKETS = (MARKET, MEDIUM_MARKET, LONG_MARKET)
 MEDIUM_LEGS = 6
 MEDIUM_BAND = (0.60, 0.75)
 LONG_BAND = (0.20, 0.40)
-LONG_ODDS = 101.0              # decimal; 100/1 fractional. The long shot's fair price is at least this
+LONG_FINISH = (0.20, 0.60)     # the last leg, which only has to get the price past LONG_ODDS
+LONG_ODDS = 61.0               # decimal; 60/1 fractional. The long shot's fair price is at least this
 
 # name -> threshold. Chosen on 2018-19 + 2021-24 (the lowest chance at which the
 # legs still landed 85%+), kept only if both 2024-25 and 2025-26 also did
@@ -270,21 +271,27 @@ def pick_medium(rows, n=MEDIUM_LEGS):
 
 def pick_long(rows, target=LONG_ODDS):
     """
-    The Long shot: legs taken most likely first, one per match, until the
-    combined fair price would pass `target` (decimal); the last leg is the most
-    likely one that gets it there, so the price is only just past the target.
-    [] if the gameweek's matches can't get there.
+    The Long shot: legs of LONG_BAND taken most likely first, one per match,
+    until one more leg can take the combined fair price past `target`
+    (decimal). That last leg may come from the wider LONG_FINISH band and is
+    the most likely one that gets there, so the price is only just past the
+    target. [] if the gameweek's matches can't get there.
     """
     rest = match_legs(rows, LONG_KINDS, LONG_BAND, LONG_MARKET)
-    chosen, prod = [], 1.0
-    while rest and prod * target > 1:
-        fin = [t for t in rest if prod * t[0] * target <= 1]
-        t = max(fin, key=lambda t: (t[0], t[1])) if fin else rest[0]
+    wide = match_legs(rows, LONG_KINDS, LONG_FINISH, LONG_MARKET)
+    chosen, used, prod = [], set(), 1.0
+    while prod * target > 1:
+        fin = [t for t in wide if id(t[2]) not in used and prod * t[0] * target <= 1]
+        if fin:
+            t = max(fin, key=lambda t: (t[0], t[1]))
+        else:
+            more = [t for t in rest if id(t[2]) not in used]
+            if not more:
+                return []
+            t = more[0]
         chosen.append(t)
-        rest.remove(t)
+        used.add(id(t[2]))
         prod *= t[0]
-    if prod * target > 1:
-        return []
     return [_leg(r, c, c["kind"]) for _, _, r, c in chosen]
 
 

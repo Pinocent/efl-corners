@@ -192,14 +192,15 @@ class MediumAndLongShot(unittest.TestCase):
         rows = slate(8, eh="", ea="")                              # no expected corners logged
         self.assertEqual(accas.pick_medium(rows), [])
 
-    def test_long_shot_reaches_100_to_1_just_past_it(self):
+    def test_long_shot_reaches_60_to_1_just_past_it(self):
         legs = accas.pick_long(slate(30))
         a = accas.acca(legs)
-        self.assertGreaterEqual(a["fair"], accas.LONG_ODDS)         # 100/1 or more
+        self.assertGreaterEqual(a["fair"], accas.LONG_ODDS)         # 60/1 or more
         self.assertLess(a["fair"], 1.4 * accas.LONG_ODDS)           # but only just: not a bigger price than it needs
         self.assertEqual(len({(l["home"], l["away"]) for l in legs}), len(legs))
-        for l in legs:
-            self.assertTrue(accas.LONG_BAND[0] <= l["p"] <= accas.LONG_BAND[1])
+        for i, l in enumerate(legs):
+            band = accas.LONG_FINISH if i == len(legs) - 1 else accas.LONG_BAND   # the last leg only has to finish
+            self.assertTrue(band[0] <= l["p"] <= band[1])
             self.assertIn(l["kind"], accas.LONG_KINDS)
             self.assertEqual(l["market"], accas.LONG_MARKET)
         # dropping the last leg would fall short of the target: no more legs than needed
