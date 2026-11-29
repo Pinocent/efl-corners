@@ -134,6 +134,66 @@ loss with every leg (about -9% a single, -24% a treble, -42% a 6-fold).
   0.8, `tracker/model.py`): a small, consistent gain on both the tuning and
   test seasons.
 
+## Banker acca and Fun acca
+
+Two separate accumulators for each gameweek, across all three leagues, one leg
+per match (`tracker/accas.py`; the cards at the top of the Gameweek page, with
+their running record).
+
+- **Banker acca: lands most weeks, small price.** Not the board's calls: very
+  safe corner legs read from the model's joint home/away corner distribution.
+  "Fav" is the side with the higher expected corners. Each match gets its best
+  leg that clears its own bar, frozen with the prediction (the `bank` column of
+  `data/predictions.csv`). Legs above 93% are dropped (the price is worthless).
+  The acca is the four strongest, one per match; the top three are shown as a
+  3-leg alternative.
+
+  | Leg | Bar | 2024-25 | 2025-26 |
+  |---|---|---|---|
+  | Fav +1.5 corner handicap | 88.6% | 97% | 92% |
+  | Fav +2.5 handicap | 84.7% | 89% | 87% |
+  | Fav +0.5 handicap | 83.6% | 90% | 87% |
+  | Fav 4+ corners | 86.0% | 93% | 92% |
+  | Away team 3+ corners | 83.7% | 85% | 87% |
+  | Total under 13.5 | 86.3% | 91% | 90% |
+  | Total under 12.5 | 85.7% | 95% | 91% |
+  | Total over 7.5 | 82.0% | 84% | 94% |
+
+  Bars chosen on 2018-19 and 2021-24, legs checked on the two seasons after
+  (walk-forward, no peeking), all at least 85%, so the bars didn't need
+  changing. Never used: plain dominance, both teams 3+/4+, over 8.5, underdog
+  handicaps. Backtested, the 4-leg acca landed in 76% of gameweeks in 2024-25
+  and 64% in 2025-26 (legs 93% and 90%); the 3-leg 91% and 72%. Sky Bet's price
+  for four such legs is short (the model's fair price is about 1.4), so the page
+  shows the fair price: only worth backing if the real price is longer.
+- **Fun acca: small stake, lands rarely.** 4-5 of the board's own corner calls
+  (dominance, totals, both 4+; no cards, goals or BTTS) at their usual
+  confidence bars, from matches not in the Banker acca, one per match, calls
+  with a Sky Bet price first. League 2 corner dominance is excluded. Each leg is 60-70%, so all five land about one week in nine.
+- **Record.** Legs and accas are marked against the result like any call. Legs
+  can change until a gameweek's last kick-off, so only finished gameweeks
+  count. The record to date was built from the stored expectations of every
+  earlier prediction this season, in the same way as the live accas: 69 of 78
+  banker legs landed, 13 of 20 gameweeks; fun: 44 of 64 legs, 1 of 13 gameweeks.
+
+## Goal-difference form (tested, off)
+
+`gd_k` in `tracker/model.py`: each club's recency-weighted goal difference per
+match (half-life 90 days, shrunk by 8 matches) shifts the corner split by
+`gd_k` log-odds per goal of difference between the sides, keeping the total.
+It was the only new signal that held on both test seasons. Through the real
+model, walk-forward, with `gd_k` 0.146:
+
+| | LL team, 2024-25 | LL team, 2025-26 | 70%+ dominance calls |
+|---|---|---|---|
+| off | 2.3101 | 2.3390 | 431, 76.6% landed |
+| on | 2.3078 | 2.3372 | 553, 75.9% landed |
+
+Team-corner log loss improves in both seasons, but the hit rate of the 70%+
+dominance calls falls in both (77.6% to 77.4%, 75.5% to 74.3%) while the number
+of calls rises 28%. The rule was to keep it only if that hit rate didn't fall,
+so it is **off** (`gd_k` 0.0). Set 0.146 to turn it on; the code and tests are in.
+
 ## The weekly self-review
 
 After each gameweek is marked, the model checks itself (`tracker/review.py`)
@@ -175,7 +235,7 @@ review flags something. `python3 self_review.py` prints the latest review;
 | `docs/index.html` | The dashboard: Gameweek, Track record, Teams and Referees views, every section a dropdown |
 | `backtest.py` | Replays every season since 2018-19: `python3 backtest.py` (corners and goals), `cards`, or `tune` / `cards-tune` to re-tune |
 | `data/self_review.json` | The self-review's state: corrections in force, their history, a snapshot per reviewed gameweek |
-| `tracker/` | The code: `rounds.py` gameweeks, `model.py` corners and goals, `cards.py` cards and referees, `markets.py` probabilities, `evaluate.py` calls and marking, `flags.py` warnings |
+| `tracker/` | The code: `accas.py` banker and fun accas, `rounds.py` gameweeks, `model.py` corners and goals, `cards.py` cards and referees, `markets.py` probabilities, `evaluate.py` calls and marking, `flags.py` warnings |
 
 The old spreadsheet version is in `old version/`, untouched.
 

@@ -17,6 +17,7 @@ import json
 import math
 from datetime import date, datetime, time as dtime
 
+from . import accas
 from .markets import TOTAL_LINES
 
 try:
@@ -70,7 +71,7 @@ FIELDS = (["model", "made", "round", "date", "time", "league", "home", "away",
            "cs_home", "cs_away", "sample",
            "ref", "ref_f", "kh", "ka", "kt", "k25", "k35", "k45", "k55", "k65",
            "khome2", "kaway2", "red", "kph", "kpa", "kline", "raw", "cal",
-           "line", "calls", "sb", "hc", "ac", "hg", "ag", "hk", "ak", "hred"])
+           "line", "calls", "bank", "sb", "hc", "ac", "hg", "ag", "hk", "ak", "hred"])
 CARD_LINES = (2.5, 3.5, 4.5, 5.5, 6.5)
 
 
@@ -164,6 +165,22 @@ def freeze_calls(row):
     row["line"] = BOOK_LINE.get(row["league"], 10.5)
     row["kline"] = CARD_LINE.get(row["league"], 3.5) if row.get("kt") not in (None, "") else ""
     row["calls"] = json.dumps(calls_for(row))
+    add_bank(row, force=True)
+
+
+def add_bank(row, force=False):
+    """
+    The match's banker-acca leg (tracker/accas.py), worked out once and frozen
+    with the row: "[]" if no leg qualifies, "" if never worked out (older rows,
+    filled in by run.py). Only for this model's rows.
+    """
+    if row.get("model") != "v3" or (row.get("bank") and not force):
+        return
+    eh, ea = f(row.get("eh")), f(row.get("ea"))
+    if eh is None or ea is None:
+        return
+    leg = accas.banker_leg(eh, ea)
+    row["bank"] = json.dumps([leg] if leg else [])
 
 
 def calls_for(p):
@@ -333,6 +350,16 @@ def mark(p):
             if hit is not None:
                 c["hit"] = bool(hit)
     return calls
+
+
+def mark_bank(p):
+    """The row's stored banker leg(s), with hit/miss once the result is in."""
+    legs = json.loads(p["bank"]) if p.get("bank") else []
+    res = result(p)
+    if res:
+        for c in legs:
+            c["hit"] = bool(accas.landed(c["pick"], res[0], res[1]))
+    return legs
 
 
 def attach_prices(store, prices, now):

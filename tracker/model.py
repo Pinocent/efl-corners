@@ -71,6 +71,15 @@ PARAMS = {
     # totals barely differ between matches beyond the league level, so the
     # team-rating totals are slightly over-dispersed
     "total_shrink": 0.8,
+    # goal-difference form: each club's recent goal difference per match
+    # (weighted sum over weighted matches + gd_prior, half-life gd_half_life
+    # days) shifts the corner split by gd_k log-odds per goal of difference
+    # between the sides, keeping the total. Found in a 2018-24 screen; through
+    # the real model it improved every corner score on 2024-25 and 2025-26 but
+    # lowered the 70%+ dominance hit rate in both, so it is off (0). See README
+    "gd_k": 0.0,
+    "gd_half_life": 90,
+    "gd_prior": 8.0,
 }
 
 
@@ -310,6 +319,17 @@ def _goal_signal(matches, mix):
     return out
 
 
+def _gd_records(matches, asof):
+    """{team: [(date, goal difference)]} for matches before asof with a known score."""
+    out = {}
+    for m in matches:
+        if m["date"] >= asof or m.get("hg") is None or m.get("ag") is None:
+            continue
+        out.setdefault(m["home"], []).append((m["date"], m["hg"] - m["ag"]))
+        out.setdefault(m["away"], []).append((m["date"], m["ag"] - m["hg"]))
+    return out
+
+
 class Model:
     """Everything needed to predict one round, fitted as of a date."""
 
@@ -328,7 +348,22 @@ class Model:
         self.goals = Ratings("gsh", "gsa", gp).fit(
             _goal_signal(matches, p["goal_mix"]), asof, *pri.get("goals", (None, None)),
             movers=mv.get("goals"), changes=changes)
+        self.asof = asof
+        self.gd = _gd_records(matches, asof)
         return self
+
+    def gd_form(self, team):
+        """A club's weighted goal difference per match before the fit date, shrunk towards 0."""
+        p = self.p
+        recs = getattr(self, "gd", {}).get(team)
+        if not recs:
+            return 0.0
+        num = den = 0.0
+        for d, gd in recs:
+            w = _w((self.asof - d).days, p.get("gd_half_life", 90))
+            num += w * gd
+            den += w
+        return num / (den + p.get("gd_prior", 8.0))
 
     def priors(self):
         return {"corners": season_priors(self.corners),
@@ -383,6 +418,14 @@ class Model:
                 lo = math.log(ch / ca) - k * (gh - ga)
                 ch = t / (1 + math.exp(-lo))
                 ca = t - ch
+        gk = p.get("gd_k", 0.0)
+        if gk:
+            # goal-difference form: the side with the better recent goal
+            # difference takes a bit more of the corners; total unchanged
+            t = ch + ca
+            lo = math.log(ch / ca) + gk * (self.gd_form(h) - self.gd_form(a))
+            ch = t / (1 + math.exp(-lo))
+            ca = t - ch
         return ch, ca
 
     def _with_goals(self, fx, corners, adjust=None, raw=None):

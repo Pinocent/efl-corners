@@ -16,7 +16,7 @@ import os
 import sys
 from datetime import date, datetime, timedelta, timezone
 
-from tracker import efl
+from tracker import accas, efl
 from tracker import evaluate as ev
 from tracker import markets
 from tracker import sources
@@ -90,7 +90,7 @@ def upgrade_rows(store):
     out once, now, and frozen from then on. Old-spreadsheet (v2) rows also
     get their per-side chances filled in the way v2 made them.
     """
-    n = dom = 0
+    n = dom = bank = 0
     for r in store.values():
         if r["model"] == "v2" and not r.get("ph"):
             c = independent_markets(float(r["eh"]), float(r["ea"]))
@@ -108,7 +108,12 @@ def upgrade_rows(store):
             r["dom_away"] = round(sum(p for (h, a), p in j.items() if a > h), 6)
             ev.add_call(r, ev.dominance_call(r))
             dom += 1
-    return n, dom
+        # the banker-acca leg was added later: worked out once for older rows,
+        # from the expected corners frozen at kick-off
+        if r["model"] == "v3" and not r.get("bank"):
+            ev.add_bank(r)
+            bank += bool(r.get("bank"))
+    return n, dom, bank
 
 
 def history(season):
@@ -272,6 +277,35 @@ def review_round(rows, rates):
     }
 
 
+def build_accas(rows, rinfo, off, now):
+    """
+    The Banker and Fun accas for every gameweek on the page, and their running
+    record (tracker/accas.py). A gameweek's legs can still change until its
+    last match has kicked off, so only gameweeks past that count in the record.
+    """
+    weeks, by_round = [], {}
+    for info in rinfo:
+        xs = [r for r in rows if r["model"] == "v3" and r["round"] == info["id"]
+              and (r["home"], r["away"], date.fromisoformat(r["date"])) not in off]
+        if not xs:
+            continue
+        w = accas.build(xs)
+        w.update(round=info["id"], n=info["n"], final=all(ev.started(r, now) for r in xs))
+        weeks.append(w)
+        by_round[info["id"]] = w
+    return {"rounds": by_round, "record": accas.record(weeks)}
+
+
+def describe_acca(a, label):
+    if not a:
+        return f"    {label}: not enough qualifying legs"
+    lines = [f"    {label}: {len(a['legs'])} legs, all land {a['p']:.0%} (fair price {a['fair']:.2f})"]
+    for l in a["legs"]:
+        what = accas.describe(l, l["home"], l["away"]) if l["market"] == accas.MARKET else f"{l['market']}: {l['pick']}"
+        lines.append(f"      {l['home']} v {l['away']}: {what}  {l['p']:.0%}" + (f"  Sky Bet {l['sb']}" if l.get("sb") else ""))
+    return "\n".join(lines)
+
+
 def main():
     now = datetime.now(ev.UK) if ev.UK else datetime.now()
     today = now.date()
@@ -344,11 +378,13 @@ def main():
     n = import_legacy(store)
     if n:
         print(f"  Imported {n} predictions from the old spreadsheet")
-    n, dom = upgrade_rows(store)
+    n, dom, bank = upgrade_rows(store)
     if n:
         print(f"  Stored calls for {n} older predictions")
     if dom:
         print(f"  Worked out corner-dominance chances for {dom} earlier predictions")
+    if bank:
+        print(f"  Worked out banker-acca legs for {bank} earlier predictions")
     if rounds:
         n = backfill(store, results, rounds, prior, last, today, movers, hist, card_prior)
         if n:
@@ -418,6 +454,7 @@ def main():
     rows = [dict(r) for r in store.values() if date.fromisoformat(r["date"]) >= season_start]
     for r in rows:
         r["calls"] = ev.mark(r)
+        r["bank"] = ev.mark_bank(r)
     rates_at = {rid: ev.league_rates(results, rounds[rid]["start"], fallback=last) for rid in rounds}
     reviews = []
     for model_name in ("v3", "v2"):
@@ -456,8 +493,8 @@ def main():
         for k, v in r.items():
             if k in ("ph", "pa", "kph", "kpa"):
                 out[k] = [float(x) for x in v.split(";")] if v else None
-            elif k == "sb":
-                continue                          # already on each call, by mark()
+            elif k in ("sb", "bank"):
+                continue                          # sb is on each call, by mark(); bank is in "accas"
             elif k in text_keys:
                 out[k] = v
             else:
@@ -465,6 +502,7 @@ def main():
                 out[k] = (int(fv) if k in ("hc", "ac", "hg", "ag", "hk", "ak", "hred") else round(fv, 4)) if fv is not None else None
         return out
 
+    accas_out = build_accas(rows, rinfo, off, now)
     fixtures = [clean(r) for r in rows if r["round"] in shown]
     for x in fixtures:
         if x.get("hc") is None and (x["home"], x["away"], date.fromisoformat(x["date"])) in off:
@@ -506,6 +544,7 @@ def main():
                  "last_sync": last_sync()},
         "rounds": rinfo, "fixtures": fixtures, "reviews": reviews, "skill": skill,
         "rates": rates_now, "teams": team_table(results, model),
+        "accas": accas_out,
         "matches": match_rows(results), "last_season": season_summary(last),
         "referees": ref_rows,
         "selfreview": {**review.summary(state, today),
@@ -528,6 +567,12 @@ def main():
         print(f"\n  {r['label']}: {len(fx)} matches predicted, {calls} call(s)")
         for x in sorted(fx, key=lambda x: -abs(x["eh"] - x["ea"]))[:5]:
             print(f"    {x['home']:>16} {x['eh']:4.1f} - {x['ea']:<4.1f} {x['away']:<16} gap {abs(x['eh'] - x['ea']):.1f}")
+        w = accas_out["rounds"].get(r["id"])
+        if w:
+            print(describe_acca(w["banker"], "Banker acca (4 legs)"))
+            if w["banker3"]:
+                print(describe_acca(w["banker3"], "Banker acca, 3-leg alternative"))
+            print(describe_acca(w["fun"], "Fun acca"))
     done = [v for v in reviews if v["model"] == "v3"]
     if done:
         v = done[-1]
