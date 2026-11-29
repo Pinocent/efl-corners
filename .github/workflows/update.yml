@@ -11,6 +11,7 @@ on:
     - cron: "17 */3 * * *"
   workflow_dispatch: {}        # "Run workflow" button on GitHub
   push:
+    branches: [main]       # a review branch never rebuilds or commits the board
     paths:
       - manual_results.csv     # Flashscore results from the scheduled task
       - referees.csv           # referee appointments from the scheduled task

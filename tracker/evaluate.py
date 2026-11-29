@@ -17,7 +17,10 @@ import json
 import math
 from datetime import date, datetime, time as dtime
 
+from . import accas
+from . import markets
 from .markets import TOTAL_LINES
+from .model import PARAMS
 
 try:
     from zoneinfo import ZoneInfo
@@ -30,10 +33,12 @@ except Exception:                        # very old Python: treat times as UTC
 # Chosen on 2018-19 to 2023-24: at 65% about 12% of matches qualified and the
 # favoured side won more corners 72% of the time; on 2024-25 and 2025-26,
 # which it hadn't seen, 17% qualified and 75% landed.
+# Raised to 0.70 in Nov 2026: on 2024-26, 433 calls instead of 806, landing
+# 76.4% instead of 73.6% (League 2 live calls at 0.65 landed 56% of 36).
 # cards: 0.62 since Oct 2026, when card calls became Championship-only. Over
 # 2024-26 Championship card calls at 0.60 landed 60.5% (model said 64.3%); at
 # 0.62, 65.7% (said 66.0%), about 90 a season
-CALL = {"total": 0.58, "both4": 0.60, "btts": 0.60, "o25": 0.60, "cards": 0.62, "dom": 0.65}
+CALL = {"total": 0.58, "both4": 0.60, "btts": 0.60, "o25": 0.60, "cards": 0.62, "dom": 0.70}
 
 # Calls are only made in markets Sky Bet offers for the division, as listed on
 # oddschecker for the 17 Oct 2026 matches. Cards (total, per team, most cards)
@@ -68,7 +73,7 @@ FIELDS = (["model", "made", "round", "date", "time", "league", "home", "away",
            "cs_home", "cs_away", "sample",
            "ref", "ref_f", "kh", "ka", "kt", "k25", "k35", "k45", "k55", "k65",
            "khome2", "kaway2", "red", "kph", "kpa", "kline", "raw", "cal",
-           "line", "calls", "sb", "hc", "ac", "hg", "ag", "hk", "ak", "hred"])
+           "line", "calls", "bank", "sb", "hc", "ac", "hg", "ag", "hk", "ak", "hred"])
 CARD_LINES = (2.5, 3.5, 4.5, 5.5, 6.5)
 
 
@@ -162,6 +167,22 @@ def freeze_calls(row):
     row["line"] = BOOK_LINE.get(row["league"], 10.5)
     row["kline"] = CARD_LINE.get(row["league"], 3.5) if row.get("kt") not in (None, "") else ""
     row["calls"] = json.dumps(calls_for(row))
+    add_bank(row, force=True)
+
+
+def add_bank(row, force=False):
+    """
+    The match's banker-acca leg (tracker/accas.py), worked out once and frozen
+    with the row: "[]" if no leg qualifies, "" if never worked out (older rows,
+    filled in by run.py). Only for this model's rows.
+    """
+    if row.get("model") != "v3" or (row.get("bank") and not force):
+        return
+    eh, ea = f(row.get("eh")), f(row.get("ea"))
+    if eh is None or ea is None:
+        return
+    leg = accas.banker_leg(eh, ea)
+    row["bank"] = json.dumps([leg] if leg else [])
 
 
 def calls_for(p):
@@ -207,6 +228,22 @@ def calls_for(p):
         elif 1 - o >= CALL["o25"]:
             out.append(("Goals 2.5", "Under", 1 - o))
     return [{"market": m, "pick": k, "p": round(v, 3)} for m, k, v in out]
+
+
+CORNER_CALL_MARKETS = ("Corners total", "Corner dominance", "Both 4+ corners")
+
+
+def corner_calls(eh, ea, league, line=None):
+    """
+    The corner calls the board would make for a match with these expected
+    corners, worked out again from the model (for rows with no stored calls):
+    [{market, pick, p}]. `line` defaults to the league's usual corners line.
+    """
+    m = markets.corner_markets(eh, ea, league, PARAMS["total_size"], PARAMS["split_kappa"])
+    line = line if line in m["totals"] else BOOK_LINE.get(league, 10.5)
+    p = {"league": league, "line": line, "both4": m["both4"], "dom_home": m["dom_home"],
+         "dom_away": m["dom_away"], _k(line): m["totals"].get(line)}
+    return [c for c in calls_for(p) if c["market"] in CORNER_CALL_MARKETS]
 
 
 def dominance_call(p):
@@ -295,6 +332,24 @@ def cards_result(p):
     return None if None in v else tuple(int(x) for x in v)
 
 
+# When a call is worth backing at Sky Bet's price. A call is made on the
+# statistics alone; whether to bet it depends on the price. Live calls from
+# 28 Aug to 27 Nov 2026 landed about 2.5 points under the chance the model gave
+# them, and Sky Bet's prices were mostly shorter than that chance (average
+# 1.45, so 69% needed to break even against 62.5% landed): £1 on each of the
+# 87 priced calls lost 14.5%. Only the 21 with model chance x price > 1 made
+# money (+14%). So a bet needs the model's chance, shaded down by BET_SHADE
+# (its measured overconfidence), still to beat the price by more than BET_EDGE:
+# at 1.36 that's 76%+, at 1.50 69%+, at 1.73 60%+. On the 87 priced calls this
+# would have backed 13, 9 landed, +£1.99. Revisit once there are ~300 priced calls.
+BET_SHADE = 0.025
+BET_EDGE = 0.0
+
+
+def is_bet(p, dec):
+    return dec is not None and (p - BET_SHADE) * dec - 1 > BET_EDGE
+
+
 def mark(p):
     """Stored calls, each with hit/miss once the result is in, and Sky Bet's price if known."""
     calls = json.loads(p["calls"]) if p.get("calls") else []
@@ -303,7 +358,8 @@ def mark(p):
         v = sb.get(f"{c['market']}|{c['pick']}")
         if v:
             # edge: what the model expects back per 1 staked at that price, less the stake
-            c.update(sb=v["odds"], sb_dec=v["dec"], edge=round(c["p"] * v["dec"] - 1, 3))
+            c.update(sb=v["odds"], sb_dec=v["dec"], edge=round(c["p"] * v["dec"] - 1, 3),
+                     bet=is_bet(c["p"], v["dec"]))
     res = result(p)
     if res:
         kr = cards_result(p) or (None, None)
@@ -312,6 +368,16 @@ def mark(p):
             if hit is not None:
                 c["hit"] = bool(hit)
     return calls
+
+
+def mark_bank(p):
+    """The row's stored banker leg(s), with hit/miss once the result is in."""
+    legs = json.loads(p["bank"]) if p.get("bank") else []
+    res = result(p)
+    if res:
+        for c in legs:
+            c["hit"] = bool(accas.landed(c["pick"], res[0], res[1]))
+    return legs
 
 
 def attach_prices(store, prices, now):
