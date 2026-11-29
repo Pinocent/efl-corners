@@ -1,7 +1,8 @@
 """
-The Banker and Fun accas: which legs qualify, one leg per match, the cap on
-legs too safe to pay anything, what the Fun acca leaves out, how legs are
-marked, and the goal-difference term in the corner split.
+The Banker, Medium and Long shot accas: which legs qualify, one leg per match,
+the cap on legs too safe to pay anything, the Medium and Long shot probability
+bands and odds targets, corner markets only, how legs are marked, and the
+goal-difference term in the corner split.
 
   python3 -m unittest discover tests
 """
@@ -111,35 +112,6 @@ class Selection(unittest.TestCase):
         self.assertIsNone(w["banker"])
         self.assertEqual(len(w["banker3"]["legs"]), 3)
 
-    def test_fun_leaves_out_banker_matches_and_league_2_dominance(self):
-        rows = [row("A", [0.9], calls=[call("Corner dominance", 0.80)]),
-                row("B", calls=[call("Corner dominance", 0.79)], league="League 2"),
-                row("C", calls=[call("Corners total", 0.62)]), row("D", calls=[call("Both 4+ corners", 0.61)]),
-                row("E", calls=[call("Corners total", 0.60)]), row("F", calls=[call("Corner dominance", 0.59)]),
-                row("G", calls=[call("BTTS", 0.90)])]
-        fun = accas.pick_fun(rows, skip={("A", "A Away")})
-        self.assertEqual([l["home"] for l in fun], ["C", "D", "E", "F"])   # no A (banker), B (League 2 dom), G (not corners)
-
-    def test_fun_keeps_league_2_other_markets_and_prefers_priced(self):
-        rows = [row("A", calls=[call("Corners total", 0.70)]), row("B", calls=[call("Corners total", 0.65)]),
-                row("C", calls=[call("Corners total", 0.64)]), row("D", calls=[call("Corners total", 0.63)]),
-                row("E", calls=[call("Corners total", 0.62)]),
-                row("F", calls=[call("Corners total", 0.58, sb="4/6", sb_dec=1.667)], league="League 2")]
-        fun = accas.pick_fun(rows)
-        self.assertEqual(len(fun), 5)
-        self.assertEqual(fun[0]["home"], "F")                # priced first, though least likely
-        self.assertEqual([l["home"] for l in fun], ["F", "A", "B", "C", "D"])
-
-    def test_fun_one_leg_per_match_and_needs_four_matches(self):
-        rows = [row("A", calls=[call("Corners total", 0.7), call("Corner dominance", 0.8), call("BTTS", 0.9)]),
-                row("B", calls=[call("Corners total", 0.6)]), row("C", calls=[call("Corners total", 0.6)]),
-                row("X", calls=[call("Goals 2.5", 0.9)])]
-        self.assertEqual(accas.pick_fun(rows), [])          # X's only call isn't a corner bet
-        rows.append(row("D", calls=[call("Corners total", 0.6)]))
-        fun = accas.pick_fun(rows)
-        self.assertEqual(len(fun), 4)
-        self.assertEqual([l["p"] for l in fun if l["home"] == "A"], [0.8])
-
     def test_combined_chance_and_status(self):
         a = accas.acca([dict(p=0.9, hit=True), dict(p=0.8, hit=None)])
         self.assertAlmostEqual(a["p"], 0.72)
@@ -154,6 +126,138 @@ class Selection(unittest.TestCase):
                             week(4, True, True, None)])["banker"]
         self.assertEqual((rec["accas"], rec["accas_hit"]), (2, 1))   # weeks 1 and 2; 3 isn't final, 4 undecided
         self.assertEqual((rec["legs"], rec["legs_hit"]), (5, 4))
+
+
+def slate(n=20, **kw):
+    """n matches with a spread of expected corners, as run.py's logged rows have them (eh, ea)."""
+    out = []
+    for i in range(n):
+        eh, ea = 4.6 + 0.19 * (i % 14), 3.4 + 0.13 * ((i * 5) % 11)
+        out.append(dict({"home": f"H{i}", "away": f"A{i}", "league": "League 1", "date": "2026-12-05",
+                         "eh": str(eh), "ea": str(ea), "hc": "", "ac": ""}, **kw))
+    return out
+
+
+class MediumAndLongShot(unittest.TestCase):
+    def test_every_priced_line_is_a_corner_line_and_the_kinds_exist(self):
+        legs = accas.line_legs(6.0, 4.0)
+        for kind in accas.MEDIUM_KINDS + accas.LONG_KINDS:
+            self.assertIn(kind, legs)
+        for kind, (p, pick) in legs.items():
+            self.assertTrue(0 <= p <= 1)
+            self.assertRegex(pick, r"^(Over|Under) \d+\.5$|^(Home|Away) (\d+\+|[+-]\d\.5)$|^Both \d\+$")
+        self.assertEqual(legs["fav 4+"][1], "Home 4+")             # home is the favourite here
+        self.assertEqual(legs["dog -1.5"][1], "Away -1.5")
+        self.assertEqual(accas.line_legs(4.0, 6.0)["fav 4+"][1], "Away 4+")
+
+    def test_chances_come_from_one_joint_distribution(self):
+        legs = accas.line_legs(6.0, 4.0)
+        self.assertAlmostEqual(legs["fav +0.5"][0] + legs["dog -0.5"][0], 1.0, places=6)   # complements
+        self.assertAlmostEqual(legs["over 9.5"][0] + legs["under 9.5"][0], 1.0, places=6)
+        self.assertLess(legs["both 4+"][0], min(legs["fav 4+"][0], legs["dog 4+"][0]))
+
+    def test_band_leg_is_the_most_likely_kind_in_the_band(self):
+        for eh, ea in ((6.0, 4.0), (5.0, 5.0), (7.0, 3.5)):
+            for kinds, band, market in ((accas.MEDIUM_KINDS, accas.MEDIUM_BAND, accas.MEDIUM_MARKET),
+                                        (accas.LONG_KINDS, accas.LONG_BAND, accas.LONG_MARKET)):
+                leg = accas.band_leg(eh, ea, kinds, band, market)
+                ok = {k: v[0] for k, v in accas.line_legs(eh, ea).items() if k in kinds and band[0] <= v[0] <= band[1]}
+                if not ok:
+                    self.assertIsNone(leg)
+                    continue
+                self.assertEqual(leg["kind"], max(ok, key=lambda k: (ok[k], k)))
+                self.assertTrue(band[0] <= leg["p"] <= band[1])
+                self.assertEqual(leg["market"], market)
+        self.assertIsNone(accas.band_leg(6.0, 4.0, accas.MEDIUM_KINDS, (0.9999, 1.0), accas.MEDIUM_MARKET))
+        self.assertIsNone(accas.band_leg(6.0, 4.0, ("nonsense",), accas.MEDIUM_BAND, accas.MEDIUM_MARKET))
+
+    def test_medium_is_six_legs_one_per_match_in_its_band(self):
+        m = accas.pick_medium(slate())
+        self.assertEqual(len(m), accas.MEDIUM_LEGS)
+        self.assertEqual(len({(l["home"], l["away"]) for l in m}), len(m))
+        for l in m:
+            self.assertTrue(accas.MEDIUM_BAND[0] <= l["p"] <= accas.MEDIUM_BAND[1])
+            self.assertIn(l["kind"], accas.MEDIUM_KINDS)
+            self.assertEqual(l["market"], accas.MEDIUM_MARKET)
+        self.assertEqual([l["p"] for l in m], sorted((l["p"] for l in m), reverse=True))   # most likely first
+
+    def test_medium_odds_land_between_4_to_1_and_10_to_1(self):
+        a = accas.acca(accas.pick_medium(slate()))
+        self.assertTrue(5.0 <= a["fair"] <= 11.0, a["fair"])       # decimal: 4/1 to 10/1
+        self.assertTrue(0.09 <= a["p"] <= 0.20)
+
+    def test_medium_needs_six_matches_with_a_leg(self):
+        self.assertEqual(accas.pick_medium(slate(5)), [])
+        self.assertEqual(accas.pick_medium(slate(6)) != [], True)
+        rows = slate(8, eh="", ea="")                              # no expected corners logged
+        self.assertEqual(accas.pick_medium(rows), [])
+
+    def test_long_shot_reaches_100_to_1_just_past_it(self):
+        legs = accas.pick_long(slate(30))
+        a = accas.acca(legs)
+        self.assertGreaterEqual(a["fair"], accas.LONG_ODDS)         # 100/1 or more
+        self.assertLess(a["fair"], 1.4 * accas.LONG_ODDS)           # but only just: not a bigger price than it needs
+        self.assertEqual(len({(l["home"], l["away"]) for l in legs}), len(legs))
+        for l in legs:
+            self.assertTrue(accas.LONG_BAND[0] <= l["p"] <= accas.LONG_BAND[1])
+            self.assertIn(l["kind"], accas.LONG_KINDS)
+            self.assertEqual(l["market"], accas.LONG_MARKET)
+        # dropping the last leg would fall short of the target: no more legs than needed
+        self.assertGreater(math.prod(l["p"] for l in legs[:-1]), 1 / accas.LONG_ODDS)
+
+    def test_long_shot_with_too_few_matches_gives_nothing(self):
+        self.assertEqual(accas.pick_long(slate(3)), [])
+        self.assertEqual(accas.pick_long([]), [])
+
+    def test_a_higher_target_takes_more_legs(self):
+        short = accas.pick_long(slate(30))
+        big = accas.pick_long(slate(30), target=1000.0)
+        self.assertGreater(len(big), len(short))
+        self.assertGreaterEqual(accas.acca(big)["fair"], 1000.0)
+
+    def test_only_corner_markets(self):
+        w = accas.build(slate(30, bank=[]))
+        for key in ("medium", "long"):
+            for l in w[key]["legs"]:
+                self.assertIn(l["market"], accas.CORNER_MARKETS)
+                self.assertTrue(l["pick"].startswith(("Over", "Under", "Home", "Away", "Both")))
+        self.assertNotIn("fun", w)
+        self.assertEqual(set(w), {"banker", "banker3", "medium", "long"})
+        self.assertFalse(hasattr(accas, "pick_fun"))
+
+    def test_legs_are_marked_from_the_corners(self):
+        rows = slate(30, hc="8", ac="3")
+        for key in ("medium", "long"):
+            for l in accas.build(rows)[key]["legs"]:
+                self.assertEqual(l["hit"], accas.landed(l["pick"], 8, 3))
+        w = accas.build(slate(30))
+        self.assertEqual(w["medium"]["status"], "pending")
+        self.assertEqual(accas.build(slate(30, hc="8", ac="3"))["medium"]["status"] in ("landed", "missed"), True)
+
+    def test_marking_new_pick_forms(self):
+        self.assertTrue(accas.landed("Both 3+", 3, 5))
+        self.assertFalse(accas.landed("Both 3+", 2, 9))
+        self.assertTrue(accas.landed("Home -1.5", 8, 6))
+        self.assertFalse(accas.landed("Home -1.5", 7, 6))
+        self.assertTrue(accas.landed("Away -0.5", 3, 4))
+        self.assertFalse(accas.landed("Away -0.5", 4, 4))
+        self.assertTrue(accas.landed("Away 7+", 2, 7))
+
+    def test_words(self):
+        self.assertEqual(accas.describe({"pick": "Both 4+"}, "A", "B"), "Both teams 4+ corners")
+        self.assertEqual(accas.describe({"pick": "Away -1.5"}, "A", "B"), "B -1.5 corner handicap")
+        self.assertEqual(accas.describe({"pick": "Home 7+"}, "A", "B"), "A 7+ corners")
+        self.assertEqual(accas.describe({"pick": "Under 9.5"}, "A", "B"), "Under 9.5 corners in the match")
+
+    def test_record_covers_medium_and_long(self):
+        def week(n, final, *hits):
+            a = accas.acca([dict(p=0.5, hit=h) for h in hits])
+            return {"n": n, "final": final, "medium": a, "long": a}
+        rec = accas.record([week(1, True, True, True), week(2, True, False, True), week(3, False, True)])
+        for k in ("medium", "long"):
+            self.assertEqual((rec[k]["accas"], rec[k]["accas_hit"]), (2, 1))
+            self.assertEqual((rec[k]["legs"], rec[k]["legs_hit"]), (4, 3))
+        self.assertNotIn("fun", rec)
 
 
 class GoalDifferenceForm(unittest.TestCase):

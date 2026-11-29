@@ -1,6 +1,7 @@
 """
-The two accumulators: a Banker acca (lands most weeks, small price) and a Fun
-acca (small stake, lands rarely).
+The three accumulators, all corner markets, pre-match: a Banker acca (lands
+most weeks, small price), a Medium acca (bigger price, still realistic) and a
+Long shot (a huge price, lands about once in a hundred gameweeks).
 
 Banker legs are not the board's calls. They are very safe corner legs, read
 from the model's joint home/away corner distribution (markets.corner_joint),
@@ -19,8 +20,22 @@ Each match gets its best qualifying leg, frozen with the prediction at
 kick-off (the "bank" column of data/predictions.csv). A leg above BANKER_CAP is
 dropped: at that chance the price is worthless. The gameweek's Banker acca is
 the four strongest of those legs, one per match; the 3-leg alternative is the
-top three of the same four. The Fun acca is 4-5 of the board's own calls from
-other matches, one per match, priced ones first.
+top three of the same four.
+
+Medium and Long shot legs are worked out from the expected corners frozen in
+the same log (eh, ea), so every logged gameweek can be rebuilt. Each match
+offers any line the Bet checker prices (checker.line_table: match totals, team
+N+, both teams N+, handicaps), restricted to the leg types whose chances held
+up out of sample, and each acca takes one leg per match:
+
+  Medium     6 legs, each 60-75% (the match's most likely whitelisted leg in
+             that band), the six most likely. Fair price about 4/1 to 6/1.
+  Long shot  legs of 20-40% from the wider whitelist, most likely first, the
+             last leg picked so the fair price is just past 100/1.
+
+Back-test (walk-forward replay, 2024-25 and 2025-26, ~64 gameweeks each):
+see README. Every leg type is checked on both seasons; fair odds are only
+fair: the bookmaker's margin comes off every leg.
 
 No imports from evaluate.py, which imports this.
 """
@@ -33,7 +48,15 @@ from .model import PARAMS
 MARKET = "Banker leg"
 BANKER_CAP = 0.93          # a leg this safe pays next to nothing
 BANKER_LEGS = 4
-FUN_MIN, FUN_MAX = 4, 5
+
+MEDIUM_MARKET = "Medium leg"
+LONG_MARKET = "Long shot leg"
+CORNER_MARKETS = (MARKET, MEDIUM_MARKET, LONG_MARKET)
+
+MEDIUM_LEGS = 6
+MEDIUM_BAND = (0.60, 0.75)
+LONG_BAND = (0.20, 0.40)
+LONG_ODDS = 101.0              # decimal; 100/1 fractional. The long shot's fair price is at least this
 
 # name -> threshold. Chosen on 2018-19 + 2021-24 (the lowest chance at which the
 # legs still landed 85%+), kept only if both 2024-25 and 2025-26 also did
@@ -70,6 +93,70 @@ def _leg_chances(eh, ea):
     }
 
 
+# Leg types for the Medium and Long shot. A kind is who ("fav" = the side with
+# the higher expected corners, "dog" the other) and the line, over every line
+# the Bet checker prices. Kept only if the model's chance and the real hit rate
+# were within 3 points on 2018-19 + 2021-24 and on each of 2024-25 and 2025-26,
+# over the chances each is used at (Medium: 55-80%; Long shot: 10-60%).
+MEDIUM_KINDS = (
+    "both 3+", "dog +2.5", "dog +3.5", "dog 3+", "dog 4+", "fav +0.5", "fav +1.5", "fav +2.5", "fav -0.5",
+    "fav -1.5", "fav 4+", "fav 5+", "fav 6+", "over 7.5", "over 8.5", "under 10.5", "under 11.5",
+    "under 12.5", "under 13.5")
+LONG_KINDS = (
+    "both 4+", "dog +0.5", "dog +1.5", "dog +2.5", "dog -0.5", "dog -1.5", "dog -2.5", "dog -3.5", "dog 5+",
+    "dog 6+", "dog 7+", "dog 8+", "fav -1.5", "fav -2.5", "fav -3.5", "fav 7+", "fav 8+", "fav 9+",
+    "over 9.5", "over 11.5", "over 12.5", "over 13.5", "over 14.5", "under 7.5", "under 8.5", "under 9.5")
+
+TOTAL_LINES = [x + 0.5 for x in range(6, 15)]      # as checker.line_table
+TEAM_N = range(3, 10)
+BOTH_N = range(2, 7)
+HANDICAPS = [x + 0.5 for x in range(-4, 4)]
+
+
+def line_legs(eh, ea):
+    """
+    Every line the Bet checker prices for one match, as
+    {kind: (chance, pick text)}.
+    """
+    j = markets.corner_joint(eh, ea, PARAMS["total_size"], PARAMS["split_kappa"])
+    home_fav = eh >= ea
+    role = {"h": "fav" if home_fav else "dog", "a": "dog" if home_fav else "fav"}
+    name = {"h": "Home", "a": "Away"}
+
+    def pr(f):
+        return sum(p for (h, a), p in j.items() if f(h, a))
+    out = {}
+    for L in TOTAL_LINES:
+        out[f"over {L}"] = (pr(lambda h, a, L=L: h + a > L), f"Over {L}")
+        out[f"under {L}"] = (pr(lambda h, a, L=L: h + a < L), f"Under {L}")
+    for n in BOTH_N:
+        out[f"both {n}+"] = (pr(lambda h, a, n=n: h >= n and a >= n), f"Both {n}+")
+    for s in "ha":
+        mine = (lambda h, a: h) if s == "h" else (lambda h, a: a)
+        theirs = (lambda h, a: a) if s == "h" else (lambda h, a: h)
+        for n in TEAM_N:
+            out[f"{role[s]} {n}+"] = (pr(lambda h, a, n=n, mine=mine: mine(h, a) >= n), f"{name[s]} {n}+")
+        for L in HANDICAPS:
+            out[f"{role[s]} {L:+.1f}"] = (pr(lambda h, a, L=L, mine=mine, theirs=theirs:
+                                             mine(h, a) - theirs(h, a) + L > 0), f"{name[s]} {L:+.1f}")
+    return out
+
+
+def band_leg(eh, ea, kinds, band, market):
+    """
+    The match's most likely leg of those kinds whose chance is inside the band
+    (inclusive), as a stored-call-shaped dict {market, pick, p, kind}, or None.
+    """
+    lo, hi = band
+    best = None
+    for kind, (p, pick) in line_legs(eh, ea).items():
+        if kind in kinds and lo <= p <= hi and (best is None or (p, kind) > (best[0], best[2])):
+            best = (p, pick, kind)
+    if not best:
+        return None
+    return {"market": market, "pick": best[1], "p": round(best[0], 3), "kind": best[2]}
+
+
 def banker_leg(eh, ea, bars=None, cap=BANKER_CAP):
     """
     The match's best qualifying banker leg as a stored call
@@ -87,25 +174,29 @@ def banker_leg(eh, ea, bars=None, cap=BANKER_CAP):
 
 
 def landed(pick, hc, ac):
-    """Did a banker leg's pick come off, given the corners (home, away)?"""
+    """Did a corner leg's pick come off, given the corners (home, away)?"""
     if pick.startswith(("Over", "Under")):
         side, line = pick.split()
         return hc + ac > float(line) if side == "Over" else hc + ac < float(line)
     side, spec = pick.split()
+    if side == "Both":
+        return min(hc, ac) >= int(spec.rstrip("+"))
     mine, theirs = (hc, ac) if side == "Home" else (ac, hc)
-    if spec.startswith("+"):
-        return mine - theirs + float(spec[1:]) > 0
+    if spec[0] in "+-":
+        return mine - theirs + float(spec) > 0
     return mine >= int(spec.rstrip("+"))
 
 
 def describe(leg, home, away):
-    """The leg in words."""
+    """The leg in words (Sky Bet's wording)."""
     pick = leg["pick"]
     if pick.startswith(("Over", "Under")):
         return f"{pick} corners in the match"
     side, spec = pick.split()
+    if side == "Both":
+        return f"Both teams {spec} corners"
     team = home if side == "Home" else away
-    if spec.startswith("+"):
+    if spec[0] in "+-":
         return f"{team} {spec} corner handicap"
     return f"{team} {spec} corners"
 
@@ -127,7 +218,7 @@ def acca(legs):
         return None
     p = math.prod(l["p"] for l in legs)
     hits = [l["hit"] for l in legs]
-    out = {"legs": legs, "p": round(p, 4), "fair": round(1 / p, 2),
+    out = {"legs": legs, "p": round(p, 5), "fair": round(1 / p, 2),
            "status": "missed" if False in hits else "landed" if all(h is True for h in hits) else "pending"}
     if all(l.get("sb_dec") for l in legs):
         out["sb_dec"] = round(math.prod(l["sb_dec"] for l in legs), 2)
@@ -142,48 +233,70 @@ def pick_banker(rows, n=BANKER_LEGS):
     return top if len(top) == n else []
 
 
-FUN_MARKETS = ("Corner dominance", "Corners total", "Both 4+ corners")   # corner bets only
+def _num(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return None
 
 
-def fun_ok(r, c):
+def match_legs(rows, kinds, band, market):
     """
-    Corner markets only (the ones bet from the board; BTTS and goals lost money
-    on priced calls). League 2 corner dominance isn't a fun leg (live calls there
-    landed 56% of 36).
+    One leg per match with a prediction (expected corners eh, ea): the most
+    likely of `kinds` inside `band`, marked if the corners are known. Sorted
+    most likely first.
     """
-    if c["market"] not in FUN_MARKETS:
-        return False
-    return not (c["market"] == "Corner dominance" and r["league"] == "League 2")
-
-
-def pick_fun(rows, skip=()):
-    """
-    4-5 of the board's own calls, one per match, from matches not in `skip`
-    (home, away pairs). Calls with a Sky Bet price first, then the most likely.
-    [] if fewer than 4 matches have a call.
-    """
-    best = []
+    out = []
     for r in rows:
-        if (r["home"], r["away"]) in skip:
+        eh, ea = _num(r.get("eh")), _num(r.get("ea"))
+        if eh is None or ea is None:
             continue
-        cs = [c for c in (r.get("calls") or []) if fun_ok(r, c)]
-        if cs:
-            c = max(cs, key=lambda c: (bool(c.get("sb_dec")), c["p"]))
-            best.append((bool(c.get("sb_dec")), c["p"], r["home"], r, c))
-    best.sort(key=lambda t: (-t[0], -t[1], t[2]))
-    top = [_leg(r, c, None) for _, _, _, r, c in best[:FUN_MAX]]
-    return top if len(top) >= FUN_MIN else []
+        c = band_leg(eh, ea, kinds, band, market)
+        if not c:
+            continue
+        hc, ac = _num(r.get("hc")), _num(r.get("ac"))
+        if hc is not None and ac is not None:
+            c["hit"] = bool(landed(c["pick"], int(hc), int(ac)))
+        out.append((c["p"], r["home"], r, c))
+    out.sort(key=lambda t: (-t[0], t[1]))
+    return out
+
+
+def pick_medium(rows, n=MEDIUM_LEGS):
+    """The n most likely Medium legs, one per match. [] if fewer than n matches have one."""
+    cands = match_legs(rows, MEDIUM_KINDS, MEDIUM_BAND, MEDIUM_MARKET)
+    return [_leg(r, c, c["kind"]) for _, _, r, c in cands[:n]] if len(cands) >= n else []
+
+
+def pick_long(rows, target=LONG_ODDS):
+    """
+    The Long shot: legs taken most likely first, one per match, until the
+    combined fair price would pass `target` (decimal); the last leg is the most
+    likely one that gets it there, so the price is only just past the target.
+    [] if the gameweek's matches can't get there.
+    """
+    rest = match_legs(rows, LONG_KINDS, LONG_BAND, LONG_MARKET)
+    chosen, prod = [], 1.0
+    while rest and prod * target > 1:
+        fin = [t for t in rest if prod * t[0] * target <= 1]
+        t = max(fin, key=lambda t: (t[0], t[1])) if fin else rest[0]
+        chosen.append(t)
+        rest.remove(t)
+        prod *= t[0]
+    if prod * target > 1:
+        return []
+    return [_leg(r, c, c["kind"]) for _, _, r, c in chosen]
 
 
 def build(rows):
-    """One gameweek's accas: banker (4), banker3 (the top 3 of the same legs) and fun."""
+    """One gameweek's accas: banker (4), banker3 (the top 3 of the same legs), medium and long."""
     b = pick_banker(rows)
-    if not b:                                  # fewer than four: show what there is, as a 3-leg
-        b3 = pick_banker(rows, 3)
-    else:
-        b3 = b[:3]
-    used = {(l["home"], l["away"]) for l in (b or b3)}
-    return {"banker": acca(b), "banker3": acca(b3), "fun": acca(pick_fun(rows, used))}
+    b3 = b[:3] if b else pick_banker(rows, 3)   # fewer than four: show what there is, as a 3-leg
+    return {"banker": acca(b), "banker3": acca(b3), "medium": acca(pick_medium(rows)),
+            "long": acca(pick_long(rows))}
+
+
+KINDS = ("banker", "banker3", "medium", "long")
 
 
 def record(weeks):
@@ -194,7 +307,7 @@ def record(weeks):
     acca is decided.
     """
     out = {}
-    for kind in ("banker", "banker3", "fun"):
+    for kind in KINDS:
         legs = hit = said = 0.0
         rows, a_n, a_hit, a_said = [], 0, 0, 0.0
         for w in weeks:
@@ -213,6 +326,6 @@ def record(weeks):
                          "hit": sum(1 for l in a["legs"] if l["hit"]), "legs": len(a["legs"]),
                          "p": a["p"]})
         out[kind] = {"legs": int(legs), "legs_hit": int(hit), "legs_said": round(said / legs, 3) if legs else None,
-                     "accas": a_n, "accas_hit": int(a_hit), "accas_said": round(a_said / a_n, 3) if a_n else None,
+                     "accas": a_n, "accas_hit": int(a_hit), "accas_said": round(a_said / a_n, 4) if a_n else None,
                      "weeks": rows}
     return out

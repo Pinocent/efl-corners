@@ -279,7 +279,7 @@ def review_round(rows, rates):
 
 def build_accas(rows, rinfo, off, now):
     """
-    The Banker and Fun accas for every gameweek on the page, and their running
+    The Banker, Medium and Long shot accas for every gameweek on the page, and their running
     record (tracker/accas.py). A gameweek's legs can still change until its
     last match has kicked off, so only gameweeks past that count in the record.
     """
@@ -299,9 +299,9 @@ def build_accas(rows, rinfo, off, now):
 def describe_acca(a, label):
     if not a:
         return f"    {label}: not enough qualifying legs"
-    lines = [f"    {label}: {len(a['legs'])} legs, all land {a['p']:.0%} (fair price {a['fair']:.2f})"]
+    lines = [f"    {label}: {len(a['legs'])} legs, all land {a['p']:.1%} (fair price {a['fair']:.2f})"]
     for l in a["legs"]:
-        what = accas.describe(l, l["home"], l["away"]) if l["market"] == accas.MARKET else f"{l['market']}: {l['pick']}"
+        what = accas.describe(l, l["home"], l["away"])
         lines.append(f"      {l['home']} v {l['away']}: {what}  {l['p']:.0%}" + (f"  Sky Bet {l['sb']}" if l.get("sb") else ""))
     return "\n".join(lines)
 
@@ -584,7 +584,8 @@ def main():
             print(describe_acca(w["banker"], "Banker acca (4 legs)"))
             if w["banker3"]:
                 print(describe_acca(w["banker3"], "Banker acca, 3-leg alternative"))
-            print(describe_acca(w["fun"], "Fun acca"))
+            print(describe_acca(w["medium"], "Medium acca (6 legs)"))
+            print(describe_acca(w["long"], "Long shot"))
     done = [v for v in reviews if v["model"] == "v3"]
     if done:
         v = done[-1]

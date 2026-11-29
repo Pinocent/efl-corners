@@ -127,7 +127,7 @@ loss with every leg (about -9% a single, -24% a treble, -42% a 6-fold).
 - **Bet slip** (replaces "Recommended accumulator"): only calls whose price
   beats the model's chance less 2.5 points (`BET_SHADE` in
   `tracker/evaluate.py`), one per match, best edge first. Singles are the main
-  bet, then a double, and a 3-4 leg fun acca for a small stake. Calls without a
+  bet, then a double, and a small-stake acca. Calls without a
   price are never on the slip.
 - **Corner dominance bar** 70% (was 65%): fewer calls, landing 76% on 2024-26.
 - **Expected corner totals** pulled 20% towards the league mean (`total_shrink`
@@ -160,9 +160,9 @@ line table and joint corner distribution into `docs/data.json`; about 160 KB).
   Cost is roughly 1-2p per slip on Sonnet or Haiku, more on Opus. The checker
   works fully without a key.
 
-## Banker acca and Fun acca
+## Banker, Medium and Long shot accas
 
-Two separate accumulators for each gameweek, across all three leagues, one leg
+Three separate accumulators for each gameweek, all corner markets, pre-match, across all three leagues, one leg
 per match (`tracker/accas.py`; the cards at the top of the Gameweek page, with
 their running record).
 
@@ -192,15 +192,50 @@ their running record).
   and 64% in 2025-26 (legs 93% and 90%); the 3-leg 91% and 72%. Sky Bet's price
   for four such legs is short (the model's fair price is about 1.4), so the page
   shows the fair price: only worth backing if the real price is longer.
-- **Fun acca: small stake, lands rarely.** 4-5 of the board's own corner calls
-  (dominance, totals, both 4+; no cards, goals or BTTS) at their usual
-  confidence bars, from matches not in the Banker acca, one per match, calls
-  with a Sky Bet price first. League 2 corner dominance is excluded. Each leg is 60-70%, so all five land about one week in nine.
+- **Medium acca: bigger price, still realistic.** Six legs, one per match, each
+  the match's most likely leg at 60-75% (`MEDIUM_BAND`) from any line the Bet
+  checker prices (match totals, team N+, both teams N+, corner handicaps,
+  `MEDIUM_KINDS`: both teams 3+, fav +0.5/+1.5/+2.5/-0.5/-1.5, dog +2.5/+3.5,
+  fav 4+/5+/6+, dog 3+/4+, over 7.5/8.5, under 10.5-13.5), the six most likely
+  of the gameweek. Those leg types are the ones where the model's chance and
+  the real hit rate were within 3 points on 2018-19 + 2021-24 and on each of
+  2024-25 and 2025-26. The fair price is about 4/1 to 5/1 (5.7 decimal, range
+  5.6-6.6): chance 17%, so about 1 gameweek in 6. Backtest (replay of this
+  model, about 60 buildable gameweeks a season): legs hit 74% and 77% against
+  75% predicted; the acca landed 10 of 59 gameweeks in 2024-25 (17%) and 16 of
+  60 in 2025-26 (27%), 21% over the six seasons replayed (model: 17%). Six legs
+  at 60-75% rather than three or four at 55-70% because the leg count has to
+  come from the price you want: the landing rate is the model's chance, about
+  1 over the price, whichever legs make it, so the legs were chosen for how
+  well their chances held up.
+- **Long shot: huge price, rarely lands, small stake only.** Legs of 20-40%
+  (`LONG_BAND`), one per match, most likely first, until the fair price passes
+  100/1 (decimal 101, `LONG_ODDS`); the last leg is the most likely one that
+  gets it there, so the price is only just past 100/1, not further (a bigger
+  price only makes it rarer). Normally five legs, fair price 101-135. Leg types
+  (`LONG_KINDS`) are those whose chances held up at 10-60% on the same test as
+  above: team and total lines such as dog -1.5/-2.5/-3.5, fav 7+/8+/9+,
+  over 11.5-14.5, under 7.5-9.5, both 4+. Several shapes were backtested
+  (legs of 20-40%, 30-50%, 40-60%, 50-70%, 60-80%, 70-90%): all land about 1%
+  of gameweeks, as they must at the same fair price; 20-40% gets built in the
+  most gameweeks (120 of 133), with the fewest legs, so the least bookmaker
+  margin. It landed once in each of 2024-25 and 2025-26 (2 of 120 built
+  gameweeks, the model says 0.97% each), and 3 of 362 over the six seasons.
+  Expect a landing roughly once in a hundred gameweeks and nothing in most
+  seasons. "£1 returns about £X" on the card is at fair odds; Sky Bet pays
+  less, as its margin comes off every leg.
+- **Fair prices only.** Neither the Medium nor the Long shot has a Sky Bet price
+  on the page: the legs include lines the nightly price check doesn't collect.
+  Their legs can be loaded into the Bet checker (the "Check in bet checker"
+  button on each card) to compare with the real price.
 - **Record.** Legs and accas are marked against the result like any call. Legs
   can change until a gameweek's last kick-off, so only finished gameweeks
-  count. The record to date was built from the stored expectations of every
-  earlier prediction this season, in the same way as the live accas: 69 of 78
-  banker legs landed, 13 of 20 gameweeks; fun: 44 of 64 legs, 1 of 13 gameweeks.
+  count. Medium and Long shot legs are worked out from the expected corners
+  frozen in the predictions log (`eh`, `ea`), so the record to date was built
+  for every earlier gameweek this season in the same way as the live accas
+  (nothing extra is stored): banker 69 of 78 legs landed, 13 of 20 gameweeks;
+  medium 84 of 114 legs, 3 of 18 gameweeks; long shot 41 of 102 legs, 1 of 21
+  gameweeks. Changing a band or leg list changes that record retroactively.
 
 ## Goal-difference form (tested, off)
 
@@ -261,7 +296,7 @@ review flags something. `python3 self_review.py` prints the latest review;
 | `docs/index.html` | The dashboard: Gameweek, Track record, Teams and Referees views, every section a dropdown |
 | `backtest.py` | Replays every season since 2018-19: `python3 backtest.py` (corners and goals), `cards`, or `tune` / `cards-tune` to re-tune |
 | `data/self_review.json` | The self-review's state: corrections in force, their history, a snapshot per reviewed gameweek |
-| `tracker/` | The code: `accas.py` banker and fun accas, `rounds.py` gameweeks, `model.py` corners and goals, `cards.py` cards and referees, `markets.py` probabilities, `evaluate.py` calls and marking, `flags.py` warnings |
+| `tracker/` | The code: `accas.py` banker, medium and long shot accas, `rounds.py` gameweeks, `model.py` corners and goals, `cards.py` cards and referees, `markets.py` probabilities, `evaluate.py` calls and marking, `flags.py` warnings |
 
 The old spreadsheet version is in `old version/`, untouched.
 

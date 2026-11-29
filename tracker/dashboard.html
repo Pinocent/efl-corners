@@ -149,7 +149,13 @@ tr.fx.has-call td.match{box-shadow:inset 3px 0 0 var(--accent)}
 .legs li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline;font-size:14px}
 .legs li .sub{grid-column:1/-1;font-size:12px;color:var(--muted)}
 .stat.banker{border-top:4px solid var(--good)}
-.stat.fun{border-top:4px solid var(--warn)}
+.stat.medium{border-top:4px solid var(--blue)}
+.stat.long{border-top:4px solid var(--warn)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+@media (max-width:1000px){.trio{grid-template-columns:1fr}}
+.stat .odds{font-size:14px;line-height:1.45}
+.stat .chk-go{align-self:flex-start;font:inherit;font-size:13px;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:var(--ground);color:var(--ink);cursor:pointer}
+.stat .chk-go:hover{border-color:var(--accent);color:var(--accent)}
 .stat .rec{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
 .accabox{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--sunk);font-size:14px;line-height:1.45}
 /* bet checker */
@@ -377,10 +383,10 @@ details.dd>summary:hover{border-color:var(--muted)}
     <section class="lede" id="lede"></section>
 
     <details class="dd" id="accaSec" open>
-      <summary><span class="dd-t"><span class="tag call">Accas</span><h2>Banker acca and Fun acca</h2></span><span class="dd-s" id="accaSum"></span></summary>
+      <summary><span class="dd-t"><span class="tag call">Accas</span><h2>Banker, Medium and Long shot accas</h2></span><span class="dd-s" id="accaSum"></span></summary>
       <div class="dd-b">
         <p class="dd-i" id="accaIntro"></p>
-        <div class="duo" id="accas"></div>
+        <div class="trio" id="accas"></div>
       </div>
     </details>
 
@@ -769,7 +775,7 @@ const tierChip = c => { const t = tierOf(c.p); return t === "Standard" ? "" : ` 
 // price to be long enough (c.bet, set in tracker/evaluate.py: the model's chance
 // less 2.5 points, its measured overconfidence, must still beat the price). Every extra acca leg adds the
 // bookmaker's margin again: on 28 Aug-27 Nov prices a single lost about 9%, a
-// treble 24%, a 6-fold 42%. So: singles first, a double, and a small fun acca.
+// treble 24%, a 6-fold 42%. So: singles first, a double, and a small acca.
 function accaBox(calls){
   const seen = new Set(), legs = calls.filter(c => c.bet)
     .sort((a,b) => b.edge - a.edge).filter(c => { const k = key(c.x); if (seen.has(k)) return false; seen.add(k); return true; });
@@ -784,54 +790,75 @@ function accaBox(calls){
     return `<div class="lg"><b>${name}</b> (${xs.length} legs, odds about ${f.dec.toFixed(2)}): model chance ${pc(f.p)}, about 1 in ${Math.round(1 / f.p)}. Same-match legs never go together.</div>`; };
   return `<div class="accabox">${head}${legs.length} call${legs.length === 1 ? "" : "s"} worth backing at Sky Bet's price, best edge first, one per match. <b>Singles</b> on each are the main bet.<div class="hl"><ul>${legs.map(row).join("")}</ul></div>`
     + (legs.length >= 2 ? multi("Double", legs.slice(0, 2)) : "")
-    + (legs.length >= 3 ? multi("Fun acca, small stake", legs.slice(0, Math.min(4, legs.length))) : "")
+    + (legs.length >= 3 ? multi("Acca, small stake", legs.slice(0, Math.min(4, legs.length))) : "")
     + `<div class="lg muted">Calls without a price, or priced too short, are left off. More legs never improve the expected return: they only make the payout bigger and rarer.</div></div>`;
 }
 
-// ---- the two accas (tracker/accas.py, built in run.py). Banker legs are very safe
-// corner legs from the model's joint distribution, not calls; Fun legs are
-// the board's own calls from other matches. Across all leagues, one leg per match.
+// ---- the three accas (tracker/accas.py, built in run.py). All corner markets, pre-match,
+// not the board's calls: legs come from the model's joint corner distribution. One leg
+// per match, across all leagues.
 function legWords(l){
   const [a, b] = l.pick.split(" ");
   if (a === "Over" || a === "Under") return `${l.pick} corners in the match`;
+  if (a === "Both") return `Both teams ${b} corners`;
   const team = a === "Home" ? l.home : l.away;
-  return b.startsWith("+") ? `${team} ${b} corner handicap` : `${team} ${b} corners`;
+  return "+-".includes(b[0]) ? `${team} ${b} corner handicap` : `${team} ${b} corners`;
 }
-function accaLeg(l, fun){
-  const words = fun ? describe(l, FX[l.home + "|" + l.away + "|" + l.date] || {home: l.home, away: l.away}).text : legWords(l);
-  const price = l.sb ? `Sky Bet ${esc(l.sb)}` : `fair ${fair(l.p)}`;
-  const st = l.hit === true ? `<span class="chip hit">Landed</span>` : l.hit === false ? `<span class="chip miss">Missed</span>` : `<span class="chip wait">${esc(price)}</span>`;
-  return `<li><span>${tn(l.home,1)} v ${tn(l.away,1)}<div class="lg">${esc(words)} · ${pc(l.p)}${fun ? ` · ${esc(l.league)}` : ""}</div></span><span>${st}</span></li>`;
+function accaLeg(l){
+  const st = l.hit === true ? `<span class="chip hit">Landed</span>` : l.hit === false ? `<span class="chip miss">Missed</span>` : `<span class="chip wait">fair ${fair(l.p)}</span>`;
+  return `<li><span>${tn(l.home,1)} v ${tn(l.away,1)}<div class="lg">${esc(legWords(l))} · ${pc(l.p)}</div></span><span>${st}</span></li>`;
 }
-const FX = Object.fromEntries(v3.map(x => [x.home + "|" + x.away + "|" + x.date, x]));
-function accaCard(cls, title, plain, a, rec, alt, note){
+const pcs = p => p < 0.1 ? (p * 100).toFixed(1) + "%" : pc(p);
+const FRACS_A = ["1/4","2/7","1/3","4/9","1/2","4/7","4/6","5/6","evs","11/10","6/5","5/4","6/4","7/4","2/1","9/4","5/2","3/1","7/2","4/1","9/2","5/1","11/2","6/1","13/2","7/1","15/2","8/1","9/1","10/1"]
+  .map(f => { const [x, y] = f === "evs" ? [1, 1] : f.split("/").map(Number); return [f, 1 + x / y]; });
+function fracOdds(d){
+  if (d - 1 >= 10.5) return `${Math.round(d - 1)}/1`;
+  return FRACS_A.reduce((b, f) => Math.abs(Math.log(f[1] / d)) < Math.abs(Math.log(b[1] / d)) ? f : b)[0];
+}
+const oddsStr = d => `${fracOdds(d)} (${d.toFixed(d >= 20 ? 0 : 2)})`;
+function accaCard(kind, title, plain, a, rec, alt, note){
   const head = `<div><span class="tag call">${title}</span></div>`;
   const recWeeks = (rec.weeks || []).filter(w => w.status !== "pending").slice(-12)
     .map(w => `<span class="chip ${w.status === "landed" ? "hit" : "miss"}" title="Gameweek ${w.n}: ${w.hit} of ${w.legs} legs landed">GW${w.n} ${w.hit}/${w.legs}</span>`).join("");
-  const record = rec.legs ? `<div class="lg"><b>Running record</b> (gameweeks finished): ${rec.legs_hit} of ${rec.legs} legs landed (${pc(rec.legs_hit / rec.legs)})${rec.accas ? `; ${rec.accas_hit} of ${rec.accas} accas landed (${pc(rec.accas_hit / rec.accas)}, model said ${pc(rec.accas_said)})` : ""}.</div>${recWeeks ? `<div class="rec">${recWeeks}</div>` : ""}`
+  const record = rec.legs ? `<div class="lg"><b>Running record</b> (gameweeks finished): ${rec.legs_hit} of ${rec.legs} legs landed (${pc(rec.legs_hit / rec.legs)})${rec.accas ? `; ${rec.accas_hit} of ${rec.accas} accas landed (${pcs(rec.accas_hit / rec.accas)}, model said ${pcs(rec.accas_said)})` : ""}.</div>${recWeeks ? `<div class="rec">${recWeeks}</div>` : ""}`
     : `<div class="lg muted">No finished gameweeks yet.</div>`;
-  if (!a) return `<div class="stat ${cls}">${head}<div class="fig">None</div><div class="what">${plain}</div><div class="what">${note}</div>${alt || ""}${record}</div>`;
+  if (!a) return `<div class="stat ${kind}">${head}<div class="what"><b>${plain}</b></div><div class="fig">None</div><div class="what">Not enough matches with a qualifying leg this gameweek.</div>${alt || ""}<div class="lg muted">${note}</div>${record}</div>`;
   const decided = a.status === "landed" ? `<span class="chip hit">Landed</span>` : a.status === "missed" ? `<span class="chip miss">Missed</span>` : "";
-  const price = a.sb_dec ? `Sky Bet odds about ${a.sb_dec.toFixed(2)}, fair ${a.fair.toFixed(2)}` : `fair price ${a.fair.toFixed(2)}`;
-  return `<div class="stat ${cls}">${head}<div class="fig">${pc(a.p)} ${decided}</div>
-    <div class="what"><b>${plain}</b> Chance all ${a.legs.length} legs land, ${a.p >= 0.3 ? `about ${Math.round(a.p * 10)} gameweeks in 10` : `about 1 gameweek in ${Math.round(1 / a.p)}`}; ${price}.</div>
-    <ul class="legs">${a.legs.map(l => accaLeg(l, cls === "fun")).join("")}</ul>${alt || ""}<div class="lg muted">${note}</div>${record}</div>`;
+  const sky = a.sb_dec ? ` Sky Bet about ${a.sb_dec.toFixed(2)}.` : "";
+  return `<div class="stat ${kind}">${head}<div class="what"><b>${plain}</b></div><div class="fig">${pcs(a.p)} ${decided}</div>
+    <div class="odds">Chance all ${a.legs.length} legs land, ${a.p >= 0.3 ? `about ${Math.round(a.p * 10)} gameweeks in 10` : `about 1 gameweek in ${Math.round(1 / a.p)}`}.<br><b>Fair odds ${oddsStr(a.fair)}.</b> If it lands, £1 returns about £${a.fair >= 20 ? Math.round(a.fair) : a.fair.toFixed(2)} at fair odds.${sky}</div>
+    <ul class="legs">${a.legs.map(accaLeg).join("")}</ul>${alt || ""}<button class="chk-go" type="button" data-chk="${kind}">Check in bet checker</button><div class="lg muted">${note}</div>${record}</div>`;
 }
+// the checker's own leg for a stored acca leg (pick text as in tracker/accas.py)
+function checkerLeg(l){
+  const [a, b] = l.pick.split(" "), fid = l.home + "|" + l.away + "|" + l.date;
+  if (a === "Over" || a === "Under") return {fid, market: a.toLowerCase(), side: "h", line: +b, odds: "", note: ""};
+  if (a === "Both") return {fid, market: "both", side: "h", line: parseInt(b), odds: "", note: ""};
+  const side = a === "Home" ? "h" : "a";
+  return "+-".includes(b[0]) ? {fid, market: "hcap", side, line: +b, odds: "", note: ""} : {fid, market: "tn", side, line: parseInt(b), odds: "", note: ""};
+}
+document.addEventListener("click", e => {
+  const bt = e.target.closest("[data-chk]");
+  if (!bt || !window.loadChecker) return;
+  const w = (DATA.accas.rounds || {})[S.round], a = w && w[bt.dataset.chk];
+  if (a) window.loadChecker(a.legs.map(checkerLeg));
+});
 function renderAccas(){
   const w = (DATA.accas.rounds || {})[S.round], rec = DATA.accas.record || {};
-  const r = rounds.find(r => r.id === S.round) || {};
-  $("#accaIntro").textContent = "Two separate accumulators for the gameweek, across all three leagues, one leg per match and never the same match twice. They stand apart from the calls and the bet slip below.";
+  $("#accaIntro").textContent = "Three separate accumulators for the gameweek, all corner markets, bet before kick-off, across all three leagues. One leg per match in each. They stand apart from the calls and the bet slip below.";
   if (!w){ setSum("accaSum", "none"); $("#accas").innerHTML = `<div class="stat"><div class="what">No predictions for this gameweek yet.</div></div>`; return; }
-  const b = w.banker, b3 = w.banker3, f = w.fun;
-  setSum("accaSum", `Banker ${b ? pc(b.p) : b3 ? "3-leg " + pc(b3.p) : "none"} · Fun ${f ? pc(f.p) : "none"}`);
+  const b = w.banker, b3 = w.banker3, m = w.medium, g = w.long;
+  setSum("accaSum", `Banker ${b ? pc(b.p) : b3 ? "3-leg " + pc(b3.p) : "none"} · Medium ${m ? pc(m.p) : "none"} · Long shot ${g ? pcs(g.p) : "none"}`);
   const pend = w.final ? "" : "Legs can still change until the gameweek's last kick-off. ";
   const alt3 = b && b3 ? `<div class="lg"><b>3-leg alternative</b> (the top three): ${pc(b3.p)} to land, fair price ${b3.fair.toFixed(2)}${b3.status !== "pending" ? ` · <b class="${b3.status === "landed" ? "good" : "bad"}">${b3.status}</b>` : ""}.</div>`
-    : !b && b3 ? `<div class="lg"><b>3-leg version</b> from the legs there are: ${pc(b3.p)} to land, fair price ${b3.fair.toFixed(2)}.<ul class="legs">${b3.legs.map(l => accaLeg(l, false)).join("")}</ul></div>` : "";
+    : !b && b3 ? `<div class="lg"><b>3-leg version</b> from the legs there are: ${pc(b3.p)} to land, fair price ${b3.fair.toFixed(2)}.<ul class="legs">${b3.legs.map(accaLeg).join("")}</ul></div>` : "";
   $("#accas").innerHTML =
-    accaCard("banker", "Banker acca", "Lands most weeks, small price.", b, rec.banker || {}, alt3,
+    accaCard("banker", "Banker acca", "Safest picks", b, rec.banker || {}, alt3,
       `${pend}The four safest corner legs of the gameweek (handicaps, 4+ corners, totals), each 85%+ in past seasons. Sky Bet prices are short: back it only if the price is at or above the fair price shown.`)
-    + accaCard("fun", "Fun acca", "Small stake, lands rarely.", f, rec.fun || {}, "",
-      `${pend}The board's own calls from the other matches, priced ones first. Each leg is only about 60-70%, so most weeks it misses.`);
+    + accaCard("medium", "Medium acca", "Bigger price, still realistic", m, rec.medium || {}, "",
+      `${pend}Six legs at 60-75% each, from line types whose chances held up on past seasons. Lands about 1 gameweek in 5 in back-tests (2024-26: 26 of 119). Fair odds only: Sky Bet's margin comes off every leg.`)
+    + accaCard("long", "Long shot", "Huge price, rarely lands — small stake only", g, rec.long || {}, "",
+      `${pend}Legs of 20-40% from many matches, built to reach 100/1 or more at fair odds. In back-tests it landed 2 of 120 gameweeks (2024-26), about what the model says: roughly once in a hundred. Stake what you would happily lose.`);
 }
 
 // ---- the calls list
@@ -1969,6 +1996,13 @@ function load(newLegs, unread){
   showUnread(unread);
   renderRows();
 }
+// the accas' "Check in bet checker" buttons: load their legs into the editor
+window.loadChecker = function(ls){
+  load(ls.map(l => FMAP[l.fid] ? l : Object.assign(l, {fid: "", note: "That match isn't an upcoming match on this page."})), []);
+  const sec = $("#chkSec");
+  sec.open = true;
+  sec.scrollIntoView({behavior: "smooth", block: "start"});
+};
 
 const box = $("#chkBox");
 box.addEventListener("change", e => {
