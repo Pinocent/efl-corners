@@ -802,6 +802,7 @@ function legWords(l){
   if (a === "Over" || a === "Under") return `${l.pick} corners in the match`;
   if (a === "Both") return `Both teams ${b} corners`;
   const team = a === "Home" ? l.home : l.away;
+  if (b === "most") return `${team} to take more corners than ${a === "Home" ? l.away : l.home}`;
   return "+-".includes(b[0]) ? `${team} ${b} corner handicap` : `${team} ${b} corners`;
 }
 function accaLeg(l){
@@ -835,6 +836,7 @@ function checkerLeg(l){
   if (a === "Over" || a === "Under") return {fid, market: a.toLowerCase(), side: "h", line: +b, odds: "", note: ""};
   if (a === "Both") return {fid, market: "both", side: "h", line: parseInt(b), odds: "", note: ""};
   const side = a === "Home" ? "h" : "a";
+  if (b === "most") return {fid, market: "most", side, line: null, odds: "", note: ""};
   return "+-".includes(b[0]) ? {fid, market: "hcap", side, line: +b, odds: "", note: ""} : {fid, market: "tn", side, line: parseInt(b), odds: "", note: ""};
 }
 document.addEventListener("click", e => {
@@ -857,8 +859,8 @@ function renderAccas(){
       `${pend}The four safest corner legs of the gameweek (handicaps, 4+ corners, totals), each 85%+ in past seasons. Sky Bet prices are short: back it only if the price is at or above the fair price shown.`)
     + accaCard("medium", "Medium acca", "Bigger price, still realistic", m, rec.medium || {}, "",
       `${pend}Six legs at 60-75% each, from line types whose chances held up on past seasons. Lands about 1 gameweek in 5 in back-tests (2024-26: 26 of 119). Fair odds only: Sky Bet's margin comes off every leg.`)
-    + accaCard("long", "Long shot", "Huge price, rarely lands — small stake only", g, rec.long || {}, "",
-      `${pend}About five long-odds legs from different matches, built to reach 60/1 or more at fair odds. In back-tests it landed 6 of 362 gameweeks (2018-26), about what the model says: roughly once in 65. Stake what you would happily lose.`);
+    + accaCard("long", "Long shot", "The model's own calls, each stepped down to a safer line", g, rec.long || {}, "",
+      `${pend}The board's corner calls (corner dominance, corner totals, both 4+), the strongest one per match, each stepped down line by line (5+ to 4+, over 9.5 to over 8.5) until the model gives it 90% or more; the six most likely. The calls with more certainty as the trade-off: the model expects every leg to win, but usually one lets it down. In back-tests it landed in 52-74% of the gameweeks it was built for in every season 2018-26 (61% overall, 134 of 219), at a typical fair price of about 8/11 (1.7). Built only when six matches have a call. Fair odds only: Sky Bet's margin comes off every leg.`);
 }
 
 // ---- the calls list

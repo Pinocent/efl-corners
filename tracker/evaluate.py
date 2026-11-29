@@ -18,7 +18,9 @@ import math
 from datetime import date, datetime, time as dtime
 
 from . import accas
+from . import markets
 from .markets import TOTAL_LINES
+from .model import PARAMS
 
 try:
     from zoneinfo import ZoneInfo
@@ -226,6 +228,22 @@ def calls_for(p):
         elif 1 - o >= CALL["o25"]:
             out.append(("Goals 2.5", "Under", 1 - o))
     return [{"market": m, "pick": k, "p": round(v, 3)} for m, k, v in out]
+
+
+CORNER_CALL_MARKETS = ("Corners total", "Corner dominance", "Both 4+ corners")
+
+
+def corner_calls(eh, ea, league, line=None):
+    """
+    The corner calls the board would make for a match with these expected
+    corners, worked out again from the model (for rows with no stored calls):
+    [{market, pick, p}]. `line` defaults to the league's usual corners line.
+    """
+    m = markets.corner_markets(eh, ea, league, PARAMS["total_size"], PARAMS["split_kappa"])
+    line = line if line in m["totals"] else BOOK_LINE.get(league, 10.5)
+    p = {"league": league, "line": line, "both4": m["both4"], "dom_home": m["dom_home"],
+         "dom_away": m["dom_away"], _k(line): m["totals"].get(line)}
+    return [c for c in calls_for(p) if c["market"] in CORNER_CALL_MARKETS]
 
 
 def dominance_call(p):

@@ -141,7 +141,7 @@ def slate(n=20, **kw):
 class MediumAndLongShot(unittest.TestCase):
     def test_every_priced_line_is_a_corner_line_and_the_kinds_exist(self):
         legs = accas.line_legs(6.0, 4.0)
-        for kind in accas.MEDIUM_KINDS + accas.LONG_KINDS:
+        for kind in accas.MEDIUM_KINDS:
             self.assertIn(kind, legs)
         for kind, (p, pick) in legs.items():
             self.assertTrue(0 <= p <= 1)
@@ -158,8 +158,7 @@ class MediumAndLongShot(unittest.TestCase):
 
     def test_band_leg_is_the_most_likely_kind_in_the_band(self):
         for eh, ea in ((6.0, 4.0), (5.0, 5.0), (7.0, 3.5)):
-            for kinds, band, market in ((accas.MEDIUM_KINDS, accas.MEDIUM_BAND, accas.MEDIUM_MARKET),
-                                        (accas.LONG_KINDS, accas.LONG_BAND, accas.LONG_MARKET)):
+            for kinds, band, market in ((accas.MEDIUM_KINDS, accas.MEDIUM_BAND, accas.MEDIUM_MARKET),):
                 leg = accas.band_leg(eh, ea, kinds, band, market)
                 ok = {k: v[0] for k, v in accas.line_legs(eh, ea).items() if k in kinds and band[0] <= v[0] <= band[1]}
                 if not ok:
@@ -192,29 +191,68 @@ class MediumAndLongShot(unittest.TestCase):
         rows = slate(8, eh="", ea="")                              # no expected corners logged
         self.assertEqual(accas.pick_medium(rows), [])
 
-    def test_long_shot_reaches_60_to_1_just_past_it(self):
-        legs = accas.pick_long(slate(30))
-        a = accas.acca(legs)
-        self.assertGreaterEqual(a["fair"], accas.LONG_ODDS)         # 60/1 or more
-        self.assertLess(a["fair"], 1.4 * accas.LONG_ODDS)           # but only just: not a bigger price than it needs
+    def test_long_shot_is_the_calls_stepped_down_one_leg_per_match(self):
+        rows = slate(30)
+        legs = accas.pick_long(rows)
+        self.assertEqual(len(legs), accas.LONG_LEGS)
         self.assertEqual(len({(l["home"], l["away"]) for l in legs}), len(legs))
-        for i, l in enumerate(legs):
-            band = accas.LONG_FINISH if i == len(legs) - 1 else accas.LONG_BAND   # the last leg only has to finish
-            self.assertTrue(band[0] <= l["p"] <= band[1])
-            self.assertIn(l["kind"], accas.LONG_KINDS)
+        self.assertEqual([l["p"] for l in legs], sorted((l["p"] for l in legs), reverse=True))
+        fam = {"Corners total": ("Over", "Under"), "Corner dominance": ("Home", "Away"), "Both 4+ corners": ("Both",)}
+        by_match = {(r["home"], r["away"]): r for r in rows}
+        for l in legs:
+            r = by_match[(l["home"], l["away"])]
             self.assertEqual(l["market"], accas.LONG_MARKET)
-        # dropping the last leg would fall short of the target: no more legs than needed
-        self.assertGreater(math.prod(l["p"] for l in legs[:-1]), 1 / accas.LONG_ODDS)
+            calls = accas._corner_calls(r)
+            call = l["call"]
+            self.assertIn(call, calls)                                  # a call the board makes on this match
+            self.assertEqual(call["p"], max(c["p"] for c in calls))     # its strongest one
+            self.assertTrue(l["pick"].startswith(fam[call["market"]]))  # same market type
+            self.assertGreaterEqual(l["p"], call["p"])                  # never less likely than the call
+            self.assertTrue(l["p"] >= accas.LONG_STEP or call["p"] >= accas.LONG_STEP or l["kind"] in ("o6.5", "u14.5", "b2+", "h+3.5", "a+3.5"))
+            self.assertIn(l["pick"].split()[0], ("Over", "Under", "Home", "Away", "Both"))
 
-    def test_long_shot_with_too_few_matches_gives_nothing(self):
-        self.assertEqual(accas.pick_long(slate(3)), [])
+    def test_calls_step_down_line_by_line(self):
+        # 5.0 v 4.0 expected corners: dominance is not a call, the total and both 4+ are
+        eh, ea = 6.5, 3.5
+        call = {"market": "Corner dominance", "pick": "Home", "p": 0.72}
+        key, p, pick = accas.step_down(call, eh, ea, 0.97)
+        self.assertEqual(key[0], "h")
+        self.assertGreater(p, 0.72)
+        self.assertEqual(pick, "Home " + key[1:])
+        self.assertEqual(accas.step_down(call, eh, ea, 0.5), ("hm", 0.72, "Home most"))     # already sure enough: kept
+        tot = {"market": "Corners total", "pick": "Over 10.5", "p": 0.6}
+        k1 = accas.step_down(tot, 6.0, 5.5, 0.7)
+        self.assertGreaterEqual(k1[1], 0.7)
+        self.assertTrue(k1[2].startswith("Over") and float(k1[2].split()[1]) < 10.5)
+        under = accas.step_down({"market": "Corners total", "pick": "Under 10.5", "p": 0.6}, 4.5, 4.0, 0.7)
+        self.assertTrue(under[2].startswith("Under") and float(under[2].split()[1]) > 10.5)
+        both = accas.step_down({"market": "Both 4+ corners", "pick": "Yes", "p": 0.6}, 5.5, 5.0, 0.9)
+        self.assertRegex(both[2], r"^Both [23]\+$")
+        # the edge of the table: stops there, however unlikely
+        edge = accas.step_down({"market": "Corners total", "pick": "Under 14.5", "p": 0.2}, 12.0, 12.0, 0.99)
+        self.assertEqual(edge[0], "u14.5")
+
+    def test_long_shot_uses_the_calls_stored_with_the_row(self):
+        rows = slate(30)
+        for r in rows:
+            r["calls"] = json.dumps([{"market": "BTTS", "pick": "Yes", "p": 0.9}])   # not a corner call: ignored
+        self.assertEqual(accas.pick_long(rows), [])
+        for r in rows:
+            r["calls"] = json.dumps([{"market": "Corner dominance", "pick": "Home", "p": 0.95},
+                                     {"market": "Corners total", "pick": "Over 10.5", "p": 0.7}])
+        legs = accas.pick_long(rows)
+        self.assertEqual(len(legs), accas.LONG_LEGS)
+        self.assertTrue(all(l["call"]["market"] == "Corner dominance" and l["pick"] == "Home most" for l in legs))
+        self.assertEqual(accas.pick_long([dict(r, calls="[]") for r in rows]), [])
+
+    def test_long_shot_with_too_few_calls_gives_nothing(self):
+        self.assertEqual(accas.pick_long(slate(2)), [])
         self.assertEqual(accas.pick_long([]), [])
+        self.assertEqual(accas.pick_long(slate(8, eh="", ea="")), [])
 
-    def test_a_higher_target_takes_more_legs(self):
-        short = accas.pick_long(slate(30))
-        big = accas.pick_long(slate(30), target=1000.0)
-        self.assertGreater(len(big), len(short))
-        self.assertGreaterEqual(accas.acca(big)["fair"], 1000.0)
+    def test_long_shot_price_is_modest(self):
+        a = accas.acca(accas.pick_long(slate(30)))
+        self.assertTrue(1.2 <= a["fair"] <= 3.5, a["fair"])
 
     def test_only_corner_markets(self):
         w = accas.build(slate(30, bank=[]))
@@ -243,12 +281,16 @@ class MediumAndLongShot(unittest.TestCase):
         self.assertTrue(accas.landed("Away -0.5", 3, 4))
         self.assertFalse(accas.landed("Away -0.5", 4, 4))
         self.assertTrue(accas.landed("Away 7+", 2, 7))
+        self.assertTrue(accas.landed("Home most", 5, 4))
+        self.assertFalse(accas.landed("Home most", 4, 4))
+        self.assertTrue(accas.landed("Away most", 2, 3))
 
     def test_words(self):
         self.assertEqual(accas.describe({"pick": "Both 4+"}, "A", "B"), "Both teams 4+ corners")
         self.assertEqual(accas.describe({"pick": "Away -1.5"}, "A", "B"), "B -1.5 corner handicap")
         self.assertEqual(accas.describe({"pick": "Home 7+"}, "A", "B"), "A 7+ corners")
         self.assertEqual(accas.describe({"pick": "Under 9.5"}, "A", "B"), "Under 9.5 corners in the match")
+        self.assertEqual(accas.describe({"pick": "Away most"}, "A", "B"), "B to take more corners than A")
 
     def test_record_covers_medium_and_long(self):
         def week(n, final, *hits):
