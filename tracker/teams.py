@@ -144,6 +144,22 @@ _LOOSE = {k: next(iter(v)) for k, v in _LOOSE.items() if len(v) == 1}
 _unknown = set()
 
 
+def norm(name):
+    """Lowercase, punctuation to spaces: how the Bet checker matches a club name."""
+    return " ".join(_words(name))
+
+
+def alias_map(extra=()):
+    """{normalised spelling: canonical club} for every club in TEAMS (plus any `extra` canonical names)."""
+    out = {}
+    for c, alts in TEAMS.items():
+        for n in [c] + alts:
+            out[norm(n)] = c
+    for c in extra:
+        out.setdefault(norm(c), c)
+    return out
+
+
 def canon(name):
     """Canonical club name. Unknown clubs pass through unchanged (and are noted)."""
     raw = str(name or "").strip()

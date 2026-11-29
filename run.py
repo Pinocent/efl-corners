@@ -16,7 +16,7 @@ import os
 import sys
 from datetime import date, datetime, timedelta, timezone
 
-from tracker import accas, efl
+from tracker import accas, checker, efl, teams
 from tracker import evaluate as ev
 from tracker import markets
 from tracker import sources
@@ -507,6 +507,16 @@ def main():
     for x in fixtures:
         if x.get("hc") is None and (x["home"], x["away"], date.fromisoformat(x["date"])) in off:
             x["off"] = True
+    # Bet checker: model chances for every line, for the gameweeks the board shows as
+    # coming up (the next two not yet completed), matches not kicked off or called off
+    coming = {r["id"] for r in sorted((r for r in rinfo if r["status"] != "completed"),
+                                      key=lambda r: r["start"])[:2]}
+    for x in fixtures:
+        if (x["model"] == "v3" and x["round"] in coming and x.get("hc") is None and not x.get("off")
+                and not ev.started(x, now)):
+            j = checker.joint(x["eh"], x["ea"])
+            x["lines"] = checker.line_table(x["eh"], x["ea"], j)
+            x["j"] = checker.joint_list(x["eh"], x["ea"], j)
     # warnings about each side's recent matches, as they stood before kick-off
     cache = {}
     for x in fixtures:
@@ -541,10 +551,12 @@ def main():
                  "call": ev.CALL, "tag": ev.TAG, "book_line": ev.BOOK_LINE,
                  "card_line": ev.CARD_LINE, "strict": STRICT, "lenient": LENIENT,
                  "fixtures_source": fixture_status, "referees_source": efl_status,
-                 "last_sync": last_sync()},
+                 "last_sync": last_sync(),
+                 "checker": {"bars": accas.BANKER_BAR, "cap": accas.BANKER_CAP, "default": checker.DEFAULT_BAR}},
         "rounds": rinfo, "fixtures": fixtures, "reviews": reviews, "skill": skill,
         "rates": rates_now, "teams": team_table(results, model),
         "accas": accas_out,
+        "aliases": teams.alias_map({x["home"] for x in fixtures} | {x["away"] for x in fixtures}),
         "matches": match_rows(results), "last_season": season_summary(last),
         "referees": ref_rows,
         "selfreview": {**review.summary(state, today),

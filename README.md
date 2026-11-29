@@ -134,6 +134,32 @@ loss with every leg (about -9% a single, -24% a treble, -42% a 6-fold).
   0.8, `tracker/model.py`): a small, consistent gain on both the tuning and
   test seasons.
 
+## Bet checker
+
+A section on the board, under the accas, that checks a slip you are about to
+back. It only knows matches in the next two gameweeks (`run.py` writes their
+line table and joint corner distribution into `docs/data.json`; about 160 KB).
+
+- **Paste or build.** Paste a slip ("Wrexham +1.5 corners 4/9", "Over 10.5
+  corners 5/6", "Wrexham 5+ corners", "Both teams 4+ corners", "Corners
+  Handicap Wrexham -1.5", "Most Corners: Birmingham", "Match: X v Y") and
+  press Read slip, or fill the leg rows by hand. Odds can be `4/6`, `evs` or
+  `1.67`. Lines the parser can't read are listed; fix them in the rows.
+- **What it says per leg.** Model chance (priced from the joint home/away
+  corner distribution, `tracker/checker.py`), fair odds, your odds' implied
+  chance, the edge (chance x odds - 1) and a verdict: price too short, below
+  the banker level (with the next safer line that clears it), very safe, long
+  shot, or backing the lower-corner side. Legs on the same match are priced
+  together. The summary gives the combined chance, odds and expected return,
+  and a suggested slip. No verdict is given for matches that aren't coming up.
+- **Ask Claude (optional).** Paste an Anthropic API key to have Claude read a
+  slip the parser couldn't, or comment on the results. The key is kept in this
+  browser only (localStorage) and sent only to api.anthropic.com; use Forget
+  key to remove it, and set a monthly spend limit in the Anthropic Console.
+  Claude is given only the page's own numbers and is told not to invent any.
+  Cost is roughly 1-2p per slip on Sonnet or Haiku, more on Opus. The checker
+  works fully without a key.
+
 ## Banker acca and Fun acca
 
 Two separate accumulators for each gameweek, across all three leagues, one leg

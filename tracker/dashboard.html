@@ -152,6 +152,34 @@ tr.fx.has-call td.match{box-shadow:inset 3px 0 0 var(--accent)}
 .stat.fun{border-top:4px solid var(--warn)}
 .stat .rec{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
 .accabox{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--sunk);font-size:14px;line-height:1.45}
+/* bet checker */
+.chk-card{gap:10px}
+.chk-lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.chk-card textarea,.chk-card input,.chk-card select{font:inherit;font-size:13.5px;color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:8px;padding:6px 9px;min-width:0}
+.chk-card textarea{width:100%;resize:vertical}
+.chk-btns{display:flex;flex-wrap:wrap;gap:8px}
+.chk-btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 14px;cursor:pointer;font-size:13px}
+.chk-btn:hover{border-color:var(--muted)}
+.chk-btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.chk-btn:disabled{opacity:.55;cursor:wait}
+.chk-row{display:grid;grid-template-columns:minmax(220px,2.6fr) minmax(110px,1.2fr) minmax(110px,1.2fr) minmax(100px,1fr) minmax(110px,1fr) auto;gap:6px;align-items:center}
+.chk-row .chk-note{grid-column:1/-1;font-size:12px;color:var(--warn)}
+.chk-x{border:0;background:none;cursor:pointer;font-size:20px;line-height:1;color:var(--muted);padding:2px 8px}
+.chk-x:hover{color:var(--bad)}
+@media (max-width:980px){ .chk-row{grid-template-columns:1fr 1fr;padding-bottom:8px;border-bottom:1px solid var(--line)} .chk-row select:first-child{grid-column:1/-1} }
+.chk-keyrow{display:flex;flex-wrap:wrap;gap:8px}
+.chk-keyrow input{flex:1 1 220px}
+.chk-split{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.chk-split>.chk-tab{flex:3 1 560px;min-width:0}
+.chk-split>.chk-adv{flex:1 1 260px;min-width:0}
+.chk-adv{white-space:pre-wrap;font-size:14px;line-height:1.45}
+.chip.ck-bad{background:var(--bad-soft);color:var(--bad);font-weight:600}
+.chip.ck-warn{background:var(--warn-soft);color:var(--warn);font-weight:600}
+.chip.ck-ok{background:var(--good-soft);color:var(--good);font-weight:600}
+.chk-tab td.l{white-space:normal;min-width:150px}
+.chk-sum{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding:12px 14px;border-radius:10px;background:var(--sunk);font-size:14px;line-height:1.45}
+.chk-sum ul{margin:0;padding-left:18px}
+.chk-warnline{color:var(--warn)}
 .lean{color:var(--muted)}
 .res{font-family:var(--display);font-size:17px;font-weight:600}
 tr.detail td{background:var(--ground);text-align:left;white-space:normal;padding:14px}
@@ -353,6 +381,39 @@ details.dd>summary:hover{border-color:var(--muted)}
       <div class="dd-b">
         <p class="dd-i" id="accaIntro"></p>
         <div class="duo" id="accas"></div>
+      </div>
+    </details>
+
+    <details class="dd" id="chkSec">
+      <summary><span class="dd-t"><span class="tag call">Checker</span><h2>Bet checker</h2></span><span class="dd-s" id="chkSum"></span></summary>
+      <div class="dd-b" id="chkBox">
+        <p class="dd-i">Paste a bet slip, or build it leg by leg. Each leg is priced from the model's corner chances for the match and compared with your odds. It only knows matches coming up on this page.</p>
+        <div class="stat chk-card" id="chkMain">
+          <label class="chk-lab" for="chkPaste">Paste your bet slip</label>
+          <textarea id="chkPaste" rows="4" spellcheck="false" placeholder="Wrexham +1.5 corners 4/9&#10;Over 10.5 corners 5/6&#10;Both teams 4+ corners 8/11"></textarea>
+          <div class="chk-btns"><button class="chk-btn pri" id="chkRead" type="button">Read slip</button><button class="chk-btn" id="chkClear" type="button">Clear</button></div>
+          <div id="chkUnread"></div>
+          <div class="chk-lab">Your legs</div>
+          <div id="chkRows"></div>
+          <div class="chk-btns"><button class="chk-btn" id="chkAdd" type="button">Add leg</button></div>
+        </div>
+        <div class="chk-split" id="chkOut"></div>
+        <div class="stat chk-card" id="chkAi">
+          <div class="chk-lab">Ask Claude (optional)</div>
+          <div class="chk-keyrow">
+            <input id="chkKey" type="password" autocomplete="off" spellcheck="false" placeholder="Anthropic API key" aria-label="Anthropic API key">
+            <select id="chkModel" aria-label="Claude model">
+              <option value="claude-opus-5-5">Claude Opus 5.5</option>
+              <option value="claude-sonnet-5-5">Claude Sonnet 5.5</option>
+              <option value="claude-haiku-5-5">Claude Haiku 5.5</option>
+            </select>
+            <button class="chk-btn" id="chkForget" type="button">Forget key</button>
+          </div>
+          <div class="lg">Your key stays in this browser and is sent only to api.anthropic.com. Set a monthly spend limit in the Anthropic Console.</div>
+          <div class="chk-btns"><button class="chk-btn" id="chkAiRead" type="button">Read my slip with Claude</button><button class="chk-btn" id="chkAiAdvice" type="button">Ask Claude for advice</button></div>
+          <div class="lg" id="chkAiMsg" role="status"></div>
+        </div>
+        <p class="lg">Model numbers, not a guarantee. Check prices on Sky Bet.</p>
       </div>
     </details>
 
@@ -1523,6 +1584,545 @@ function renderRefs(){
   renderRefDetail();
 }
 $("#refQ").addEventListener("input", e => { RS.q = e.target.value; renderRefList(); });
+
+// ---- Bet checker (maths mirrors tracker/checker.py: keys, safer(), bar_for()).
+// Lines come from run.py per upcoming fixture: x.lines (chances per line) and
+// x.j (the joint home/away corner distribution, [home, away, p]) for same-match legs.
+(function(){
+const CKM = DATA.meta.checker || {bars: {}, cap: 0.93, default: 0.85};
+const FIXS = (DATA.fixtures || []).filter(x => x.model === "v3" && x.lines && x.j && x.hc == null && !x.off)
+  .sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")) || a.league.localeCompare(b.league) || a.home.localeCompare(b.home));
+const fidOf = x => x.home + "|" + x.away + "|" + x.date;
+const FMAP = Object.assign(Object.create(null), Object.fromEntries(FIXS.map(x => [fidOf(x), x])));
+const live = x => { const t = Date.parse(x.date + "T" + (x.time || "23:59") + ":00"); return isNaN(t) || t > Date.now(); };
+const dlab = x => new Date(x.date + "T12:00:00").toLocaleDateString("en-GB", {weekday: "short", day: "numeric", month: "short"});
+const fxLabel = x => `${x.home} v ${x.away} · ${dlab(x)}`;
+const pct = p => p == null ? "–" : Math.round(p * 100) + "%";
+
+// ---- odds
+const FRACS = ["1/10","1/8","1/6","1/5","2/9","1/4","2/7","3/10","1/3","4/11","2/5","4/9","1/2","8/15","4/7","3/5","8/13","4/6","8/11","5/7","3/4","4/5","5/6","10/11","1/1","11/10","6/5","5/4","13/10","11/8","6/4","13/8","7/4","15/8","2/1","9/4","5/2","11/4","3/1","7/2","4/1","9/2","5/1","6/1","7/1","8/1","9/1","10/1","12/1","14/1","16/1","20/1","25/1","33/1","50/1","66/1","100/1"]
+  .map(s => { const [a, b] = s.split("/").map(Number); return [s === "1/1" ? "evs" : s, 1 + a / b]; });
+function parseOdds(s){
+  s = String(s == null ? "" : s).trim().toLowerCase();
+  if (!s) return null;
+  if (/^(evens|evs|ev|e)$/.test(s)) return 2;
+  let m = s.match(/^(\d+)\s*\/\s*(\d+)$/);
+  if (m) return +m[2] > 0 && +m[1] > 0 ? 1 + m[1] / m[2] : null;
+  m = s.match(/^\d+(?:\.\d+)?$/);
+  return m && +s > 1 ? +s : null;
+}
+function fairStr(p){
+  if (!p || p <= 0.005) return "–";
+  const d = 1 / p;
+  let best = FRACS[0];
+  for (const f of FRACS) if (Math.abs(Math.log(f[1] / d)) < Math.abs(Math.log(best[1] / d))) best = f;
+  return `${best[0]} (${d.toFixed(2)})`;
+}
+
+// ---- keys (see checker.py)
+const TOTALS = [], HCAPS = [];
+for (let x = 6.5; x <= 14.5; x++) TOTALS.push(x);
+for (let x = -3.5; x <= 3.5; x++) HCAPS.push(x);
+const TEAM_N = [3, 4, 5, 6, 7, 8, 9], BOTH_N = [2, 3, 4, 5, 6], TEAM_U = [2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5];
+const hk = (side, L) => side + (L < 0 ? "-" : "+") + Math.abs(L).toFixed(1);
+function legKey(l){
+  const L = +l.line;
+  switch (l.market){
+    case "over": return "o" + L.toFixed(1);
+    case "under": return "u" + L.toFixed(1);
+    case "tn": return l.side + L + "+";
+    case "tu": return l.side + "u" + L.toFixed(1);
+    case "both": return "b" + L + "+";
+    case "hcap": return hk(l.side, L);
+    case "most": return l.side === "d" ? "draw" : l.side + "m";
+  }
+  return null;
+}
+function prob(t, k){
+  if (k in t) return t[k];
+  if (k[0] === "u" && ("o" + k.slice(1)) in t) return Math.round((1 - t["o" + k.slice(1)]) * 1000) / 1000;
+  if (/^[ha]u/.test(k)){
+    const up = k[0] + Math.floor(parseFloat(k.slice(2)) + 0.5) + "+";
+    return up in t ? Math.round((1 - t[up]) * 1000) / 1000 : null;
+  }
+  return null;
+}
+function safer(k){
+  if (k === "hm" || k === "am") return k[0] + "+0.5";
+  if (k === "draw") return null;
+  if (/^[ha]u/.test(k)){ const L = parseFloat(k.slice(2)) + 1; return L <= 8.5 ? k.slice(0, 2) + L.toFixed(1) : null; }
+  if (k[0] === "u"){ const L = parseFloat(k.slice(1)) + 1; return L <= 14.5 ? "u" + L.toFixed(1) : null; }
+  if (k[0] === "o"){ const L = parseFloat(k.slice(1)) - 1; return L >= 6.5 ? "o" + L.toFixed(1) : null; }
+  if (k[0] === "b"){ const n = parseInt(k.slice(1)) - 1; return n >= 2 ? "b" + n + "+" : null; }
+  if ("ha".includes(k[0]) && k.endsWith("+") && /\d/.test(k[1])){ const n = parseInt(k.slice(1)) - 1; return n >= 3 ? k[0] + n + "+" : null; }
+  if ("ha".includes(k[0]) && "+-".includes(k[1])){ const L = parseFloat(k.slice(1)) + 1; return L <= 3.5 ? hk(k[0], L) : null; }
+  return null;
+}
+function barFor(k, fx){
+  const B = CKM.bars, D = CKM.default, fav = fx.eh >= fx.ea ? "h" : "a";
+  if (/^(hu|au|hm|am|b|d)/.test(k)) return D;
+  if (k[0] === "u") return parseFloat(k.slice(1)) >= 13.5 ? B["under13.5"] : B["under12.5"];
+  if (k[0] === "o") return B["over7.5"];
+  if ("ha".includes(k[0]) && "+-".includes(k[1])){
+    const L = parseFloat(k.slice(1));
+    if (k[0] !== fav || L < 0.5) return D;
+    return B[L < 1 ? "fav+0.5" : L < 2 ? "fav+1.5" : "fav+2.5"];
+  }
+  if ("ha".includes(k[0]) && k.endsWith("+")) return k[0] === fav ? B["fav4+"] : k[0] === "a" ? B["away3+"] : D;
+  return D;
+}
+function pred(k){
+  let m;
+  if ((m = k.match(/^o(\d+\.5)$/))) return (h, a) => h + a > +m[1];
+  if ((m = k.match(/^u(\d+\.5)$/))) return (h, a) => h + a < +m[1];
+  if ((m = k.match(/^([ha])u(\d+\.5)$/))) return m[1] === "h" ? (h, a) => h < +m[2] : (h, a) => a < +m[2];
+  if ((m = k.match(/^([ha])(\d+)\+$/))) return m[1] === "h" ? (h, a) => h >= +m[2] : (h, a) => a >= +m[2];
+  if ((m = k.match(/^b(\d+)\+$/))) return (h, a) => h >= +m[1] && a >= +m[1];
+  if ((m = k.match(/^([ha])([+-]\d+\.5)$/))) return m[1] === "h" ? (h, a) => h + +m[2] > a : (h, a) => a + +m[2] > h;
+  if (k === "hm") return (h, a) => h > a;
+  if (k === "am") return (h, a) => a > h;
+  if (k === "draw") return (h, a) => h === a;
+  return null;
+}
+// chance that every key lands, for one match: the exact joint when there are several
+function groupP(fx, keys){
+  if (keys.length === 1) return prob(fx.lines, keys[0]);
+  const ps = keys.map(pred);
+  if (ps.some(f => !f)) return null;
+  let s = 0;
+  for (const [h, a, p] of fx.j) if (ps.every(f => f(h, a))) s += p;
+  return s;
+}
+function combined(items){            // items: [{fid, key}], null if any leg isn't priced
+  const by = {};
+  for (const it of items){ if (!FMAP[it.fid] || it.key == null) return null; (by[it.fid] = by[it.fid] || []).push(it.key); }
+  let P = 1;
+  for (const [fid, keys] of Object.entries(by)){ const p = groupP(FMAP[fid], keys); if (p == null) return null; P *= p; }
+  return P;
+}
+
+// ---- wording
+const sgn = L => (L < 0 ? "-" : "+") + Math.abs(L);
+function descKey(k, fx){
+  const tm = c => c === "h" ? fx.home : fx.away;
+  let m;
+  if ((m = k.match(/^o(.+)$/))) return `Over ${m[1]} corners`;
+  if ((m = k.match(/^u(.+)$/))) return `Under ${m[1]} corners`;
+  if ((m = k.match(/^([ha])u(.+)$/))) return `${tm(m[1])} under ${m[2]} corners`;
+  if ((m = k.match(/^b(\d+)\+$/))) return `Both teams ${m[1]}+ corners`;
+  if ((m = k.match(/^([ha])(\d+)\+$/))) return `${tm(m[1])} ${m[2]}+ corners`;
+  if ((m = k.match(/^([ha])([+-].+)$/))) return `${tm(m[1])} ${m[2]} corners`;
+  if (k === "hm" || k === "am") return `Most corners: ${tm(k[0])}`;
+  if (k === "draw") return "Level on corners (draw)";
+  return k;
+}
+const MARKETS = [["over", "Total over"], ["under", "Total under"], ["tn", "Team N+"], ["tu", "Team under"],
+                 ["both", "Both teams N+"], ["hcap", "Handicap"], ["most", "Most corners"]];
+const LINEOPTS = Object.assign(Object.create(null), {over: TOTALS, under: TOTALS, tn: TEAM_N, tu: TEAM_U, both: BOTH_N, hcap: HCAPS, most: []});
+const DEFLINE = Object.assign(Object.create(null), {over: 10.5, under: 10.5, tn: 5, tu: 4.5, both: 3, hcap: 1.5, most: 0});
+const lineLab = (mk, L) => mk === "tn" || mk === "both" ? L + "+" : mk === "hcap" ? sgn(L) : mk === "tu" ? "under " + L : (mk === "under" ? "under " : "over ") + L;
+const needSide = mk => mk === "tn" || mk === "tu" || mk === "hcap" || mk === "most";
+
+// ---- teams
+const AL = Object.assign(Object.create(null), DATA.aliases || {});
+const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const DROP = new Set(["fc", "afc", "city", "town", "united", "utd"]);
+const loose = s => norm(s).split(" ").filter(w => w && !DROP.has(w)).join(" ");
+const LOOSE = Object.create(null);
+for (const [k, c] of Object.entries(AL)){ const l = loose(k); if (l) (LOOSE[l] = LOOSE[l] || new Set()).add(c); }
+function teamExact(txt){                   // whole string is a club: exact alias, else a unique loose match
+  const n = norm(txt);
+  if (!n) return null;
+  if (AL[n]) return AL[n];
+  const l = loose(txt);
+  return l && LOOSE[l] && LOOSE[l].size === 1 ? [...LOOSE[l]][0] : null;
+}
+function findTeam(txt){                    // a club somewhere in the text (exactly one distinct club)
+  const hit = teamExact(txt);
+  if (hit) return hit;
+  const pad = " " + norm(txt) + " ", found = new Set();
+  for (const [k, c] of Object.entries(AL)) if (k.length > 2 && pad.includes(" " + k + " ")) found.add(c);
+  return found.size === 1 ? [...found][0] : null;
+}
+
+// ---- the slip parser (deterministic)
+const FILLER = /\b(corners?|total|match|in the|to have|to get|to take|to win|team|the|asian|european|handicap|market|bet|for|at|a|of)\b/g;
+const leftover = s => s.replace(FILLER, " ").replace(/[:@()\-+.,]/g, " ").replace(/\s+/g, " ").trim();
+function takeOdds(s){
+  const m = s.match(/(^|[\s@(])(\d+\s*\/\s*\d+|evens|evs|ev|\d+\.\d+)\)?\s*$/i);
+  return m ? [s.slice(0, m.index + m[1].length).trim(), m[2]] : [s, ""];
+}
+function parseMarket(raw){
+  const t = raw.toLowerCase().replace(/[−–—]/g, "-").trim();
+  if (!t || /\b(goals?|cards?|bookings?|shots?|btts|score|offsides?|fouls?)\b/.test(t)) return null;
+  let m;
+  if (/most\s+corners|corners?\s+match\s*bet|corner\s+(race|winner|result)|match\s+corners?\s+bet/.test(t)){
+    const rest = leftover(t.replace(/most\s+corners|corners?\s+match\s*bet|corner\s+(race|winner|result)|match\s+corners?\s+bet/g, " "));
+    if (/\b(draw|tie|level|equal)\b/.test(rest)) return {market: "most", draw: true};
+    return {market: "most", team: findTeam(rest), why: "team"};
+  }
+  if (/\bboth\s+teams?\b/.test(t)){
+    m = t.match(/(\d+)\s*\+/) || t.match(/(\d+)\s*or\s*more/);
+    if (m) return {market: "both", line: +m[1]};
+    m = t.match(/over\s*(\d+)\.5/);
+    return m ? {market: "both", line: +m[1] + 1} : null;
+  }
+  m = t.match(/(^|[\s(])([+-])\s*(\d+\.5)(?!\d)/);
+  if (m){
+    const L = (m[2] === "-" ? -1 : 1) * +m[3];
+    const rest = leftover(t.replace(m[0], " "));
+    return {market: "hcap", line: L, team: findTeam(rest), why: "team"};
+  }
+  m = t.match(/(\d+)\s*\+/) || t.match(/(\d+)\s*or\s*more/);
+  if (m) return {market: "tn", line: +m[1], team: findTeam(leftover(t.replace(m[0], " "))), why: "team"};
+  m = t.match(/\b(over|under)\s*(\d+\.5)/);
+  if (m){
+    const L = +m[2], rest = leftover(t.replace(m[0], " "));
+    if (!rest) return {market: m[1], line: L};
+    const team = findTeam(rest);
+    if (!team) return {market: m[1], line: L, team: null, why: "team", teamish: true};
+    return m[1] === "over" ? {market: "tn", line: Math.floor(L) + 1, team} : {market: "tu", line: L, team};
+  }
+  return null;
+}
+// the first or longest club-name prefix/suffix of a word list
+function prefixTeam(words){ for (let k = words.length; k >= 1; k--){ const c = teamExact(words.slice(0, k).join(" ")); if (c) return [c, words.slice(k)]; } return null; }
+function suffixTeam(words){ for (let k = 0; k < words.length; k++){ const c = teamExact(words.slice(k).join(" ")); if (c) return [c, words.slice(0, k)]; } return null; }
+function fixtureOf(a, b){ return FIXS.find(x => (x.home === a && x.away === b) || (x.home === b && x.away === a) ) || null; }
+
+function parseSlip(text){
+  const items = [], unread = [];
+  let cur = null;                           // the match a "Match: X v Y" line pointed to
+  for (let line of String(text || "").split(/\r?\n/)){
+    line = line.replace(/[−–—]/g, "-").replace(/^\s*(?:[-*•·]|\d+[.)])\s+/, "").trim();
+    if (!line) continue;
+    let body = line.replace(/^(?:match|fixture|game|event)\s*:\s*/i, "");
+    let hint = null, pre = "";
+    const vs = body.match(/^(.*?)\s+(?:v|vs\.?)\s+(.+)$/i);
+    if (vs){
+      const L = suffixTeam(vs[1].split(/\s+/)), R = prefixTeam(vs[2].split(/\s+/));
+      if (L && R){
+        const fx = fixtureOf(L[0], R[0]);
+        hint = fx ? fidOf(fx) : "none";
+        pre = (L[1].join(" ") + " " + R[1].join(" ")).replace(/\b(match|fixture|game|event)\b|:/gi, " ").trim();
+        if (!pre){ cur = hint; if (hint === "none") unread.push({text: line, why: `${L[0]} v ${R[0]} isn't an upcoming match on this page`}); continue; }
+        body = pre;
+      }
+    }
+    let [rest, odds] = takeOdds(body);
+    let pm = parseMarket(rest);
+    if (!pm && odds){ pm = parseMarket(body); odds = ""; rest = body; }
+    if (!pm){ unread.push({text: line, why: "Couldn't recognise a corners market"}); continue; }
+    items.push({pm, odds, text: line, hint, cur});
+  }
+  // resolve each leg's match
+  const resolved = items.map(it => {
+    const {pm} = it;
+    let fx = null;
+    const ctx = it.hint || it.cur;
+    if (ctx === "none") fx = null;           // the slip's match isn't one we have lines for
+    else if (pm.team){
+      fx = ctx && FMAP[ctx] && (FMAP[ctx].home === pm.team || FMAP[ctx].away === pm.team) ? FMAP[ctx]
+        : FIXS.find(x => x.home === pm.team || x.away === pm.team) || null;
+    } else if (!pm.why && ctx && FMAP[ctx]) fx = FMAP[ctx];
+    return {it, fx};
+  });
+  const seen = new Set(resolved.filter(r => r.fx).map(r => fidOf(r.fx)));
+  for (const r of resolved)                 // a total or both-teams leg with no team: the one match the slip is about
+    if (!r.fx && !r.it.pm.team && !r.it.pm.why && seen.size === 1 && (r.it.hint || r.it.cur) !== "none") r.fx = FMAP[[...seen][0]];
+  const legs = [];
+  for (const {it, fx} of resolved){
+    const pm = it.pm;
+    const leg = {fid: fx ? fidOf(fx) : "", market: pm.market, side: "h", line: pm.line == null ? DEFLINE[pm.market] : pm.line, odds: it.odds, note: ""};
+    if (pm.market === "most") leg.side = pm.draw ? "d" : fx && pm.team ? (fx.home === pm.team ? "h" : "a") : "h";
+    else if (needSide(pm.market) && fx && pm.team) leg.side = fx.home === pm.team ? "h" : "a";
+    if (!fx && (it.hint || it.cur) === "none") leg.note = "That match isn't an upcoming match on this page. Pick another or remove it.";
+    else if (!fx) leg.note = pm.why === "team" ? (pm.team ? `${pm.team} has no upcoming match on this page. Pick a match.` : "Couldn't tell which team. Fix it here.") : "Couldn't tell which match. Pick it here.";
+    else if (pm.why === "team" && !pm.team) leg.note = "Couldn't tell which team. Fix it here.";
+    legs.push(leg);
+  }
+  return {legs, unread};
+}
+
+// ---- state and results
+let legs = [blank()];
+function blank(){ return {fid: "", market: "over", side: "h", line: 10.5, odds: "", note: ""}; }
+function legWords(l, fx){ const k = legKey(l); return fx && k ? descKey(k, fx) : "Pick a match"; }
+
+function evalLeg(l){
+  const fx = FMAP[l.fid] || null, key = fx ? legKey(l) : null;
+  const R = {l, fx, key, p: null, tags: [], fix: null, dec: parseOdds(l.odds), words: legWords(l, fx)};
+  if (!fx){ R.verdict = "No verdict"; R.why = "pick a match"; return R; }
+  R.p = prob(fx.lines, key);
+  if (R.p == null){ R.verdict = "No verdict"; R.why = "that line isn't priced"; return R; }
+  if (!live(fx)){ R.p = null; R.verdict = "No verdict"; R.why = "match has started"; return R; }
+  R.implied = R.dec ? 1 / R.dec : null;
+  R.edge = R.dec ? R.p * R.dec - 1 : null;
+  R.bar = barFor(key, fx);
+  if (R.edge != null && R.edge < 0) R.tags.push("Price too short");
+  if (R.p < R.bar){
+    R.tags.push("Below banker level");
+    let k = key;
+    for (let i = 0; i < 3 && k; i++){
+      k = safer(k);
+      const p = k ? prob(fx.lines, k) : null;
+      if (p != null && p >= barFor(k, fx)){ R.fix = {key: k, p}; break; }
+    }
+  }
+  if (R.p > CKM.cap) R.tags.push("Very safe, pays little");
+  if (R.p < 0.60) R.tags.push("Long shot");
+  const side = l.market === "most" ? (l.side === "d" ? null : l.side) : ["tn", "hcap"].includes(l.market) ? l.side : null;
+  if (side && (side === "h" ? fx.eh < fx.ea : fx.ea < fx.eh)) R.tags.push("Backing the underdog");
+  R.flag = R.tags.some(t => t !== "Very safe, pays little");
+  R.verdict = R.tags[0] || (R.dec ? "Looks fine" : "Looks fine (add odds)");
+  return R;
+}
+const tagCls = t => t === "Looks fine" || t.startsWith("Looks fine") ? "ck-ok" : t === "Very safe, pays little" || t === "Long shot" || t === "Backing the underdog" || t === "No verdict" ? "ck-warn" : "ck-bad";
+let ADV = "";                              // Claude's advice on the slip as it stood; cleared when the slip changes
+
+function compute(){
+  const rs = legs.map(evalLeg);
+  const priced = rs.filter(r => r.p != null);
+  const allPriced = rs.length > 0 && priced.length === rs.length;
+  const items = rs.map(r => ({fid: r.l.fid, key: r.key}));
+  const P = allPriced ? combined(items) : null;
+  const odds = rs.length && rs.every(r => r.dec) ? rs.reduce((a, r) => a * r.dec, 1) : null;
+  const byFx = {};
+  for (const r of rs) if (r.fx) byFx[fidOf(r.fx)] = (byFx[fidOf(r.fx)] || 0) + 1;
+  for (const r of rs) r.same = r.fx && byFx[fidOf(r.fx)] > 1;
+  // suggested slip: drop short prices, swap the rest of the flagged legs to their safer lines
+  const fixes = [], keep = [];
+  for (const r of rs){
+    if (r.p == null){ continue; }
+    if (r.tags.includes("Price too short")){ fixes.push(`Drop ${r.words} (${r.fx.home} v ${r.fx.away}): the price is shorter than the chance.`); continue; }
+    if (r.fix){ fixes.push(`Swap ${r.words} for ${descKey(r.fix.key, r.fx)} (${pct(r.fix.p)}). Check Sky Bet's price.`); keep.push({fid: r.l.fid, key: r.fix.key}); continue; }
+    if (r.tags.includes("Below banker level")) fixes.push(`${r.words} is below banker level and no safer line within 3 steps reaches it. Consider dropping it.`);
+    keep.push({fid: r.l.fid, key: r.key});
+  }
+  const sugP = keep.length && priced.length ? combined(keep) : null;
+  return {rs, P, odds, fixes, keep, sugP, flagged: rs.filter(r => r.flag).length, sameMatch: Object.values(byFx).some(n => n > 1)};
+}
+
+function renderOut(){
+  const C = compute();
+  const box = $("#chkOut");
+  const real = C.rs.filter(r => r.l.fid);
+  if (!real.length){ box.innerHTML = ""; return; }
+  const rows = C.rs.map(r => {
+    const chips = r.tags.length ? r.tags.map(t => `<span class="chip ${tagCls(t)}">${esc(t)}</span>`).join(" ")
+      : `<span class="chip ${tagCls(r.verdict)}">${esc(r.verdict)}${r.why ? ` <span class="small">(${esc(r.why)})</span>` : ""}</span>`;
+    const same = r.same ? `<div class="lg">Same match: priced together</div>` : "";
+    const fix = r.fix ? `Try ${esc(descKey(r.fix.key, r.fx))} (${pct(r.fix.p)}). Check Sky Bet's price.`
+      : r.tags.includes("Price too short") ? "Look for a bigger price or drop it."
+      : r.tags.includes("Below banker level") ? "No safer line within 3 steps." : "";
+    const edge = r.edge == null ? "–" : `<span class="${r.edge >= 0 ? "good" : "bad"}">${r.edge >= 0 ? "+" : ""}${Math.round(r.edge * 100)}%</span>`;
+    return `<tr><td class="l"><b>${esc(r.words)}</b><div class="lg">${r.fx ? esc(r.fx.home + " v " + r.fx.away) : "no match picked"}</div>${same}</td>
+      <td>${pct(r.p)}</td><td>${r.p != null ? esc(fairStr(r.p)) : "–"}</td><td>${r.dec ? esc(String(r.l.odds).trim()) : "–"}</td>
+      <td>${r.implied != null ? pct(r.implied) : "–"}</td><td>${edge}</td><td class="l">${chips}</td><td class="l">${fix}</td></tr>`;
+  }).join("");
+  const warn = [];
+  if (C.rs.length > 5) warn.push("More than 5 legs: every extra leg makes the slip less likely to land.");
+  if (C.flagged) warn.push(`${C.flagged} leg${C.flagged === 1 ? " is" : "s are"} flagged.`);
+  if (C.sameMatch) warn.push("Legs on the same match are priced together from the joint distribution. Check the price Sky Bet gives for that combination.");
+  const ev = C.P != null && C.odds != null ? C.P * C.odds - 1 : null;
+  const sum = `<div class="chk-sum"><div><b>${C.rs.length} leg${C.rs.length === 1 ? "" : "s"}</b> · combined chance <b>${pct(C.P)}</b>${C.P ? ` (fair ${esc(fairStr(C.P))})` : ""}
+      · combined odds <b>${C.odds ? C.odds.toFixed(2) : "–"}</b> · expected return <b class="${ev == null ? "" : ev >= 0 ? "good" : "bad"}">${ev == null ? "–" : (ev >= 0 ? "+" : "") + Math.round(ev * 100) + "% of stake"}</b></div>
+      ${warn.map(w => `<div class="chk-warnline">${esc(w)}</div>`).join("")}
+      ${C.fixes.length ? `<div><b>Suggested slip</b>${C.sugP != null ? ` (${C.keep.length} leg${C.keep.length === 1 ? "" : "s"}, chance ${pct(C.sugP)}, fair ${esc(fairStr(C.sugP))})` : ""}<ul>${C.fixes.map(f => `<li>${esc(f)}</li>`).join("")}</ul></div>` : ""}</div>`;
+  box.innerHTML = `<div class="chk-tab"><div class="tablebox"><table><thead><tr><th class="l">Leg</th><th>Model</th><th>Fair odds</th><th>Your odds</th><th>Implied</th><th>Edge</th><th class="l">Verdict</th><th class="l">Suggested fix</th></tr></thead><tbody>${rows}</tbody></table></div>${sum}</div>`
+    + (ADV ? `<div class="stat chk-card chk-adv" id="chkAdv"></div>` : "");
+  if (ADV) $("#chkAdv").textContent = ADV;
+  setSum("chkSum", FIXS.length ? `${C.rs.length} leg${C.rs.length === 1 ? "" : "s"}${C.P != null ? " · " + pct(C.P) : ""}` : "no upcoming matches");
+}
+
+// ---- the editor
+function legRow(l, i){
+  const fx = FMAP[l.fid], opt = (v, t, sel) => `<option value="${esc(v)}"${sel ? " selected" : ""}>${esc(t)}</option>`;
+  const fxs = (l.fid && !fx ? opt(l.fid, l.fid.split("|").slice(0, 2).join(" v ") + " (not available)", true) : "")
+    + opt("", "Pick a match…", !l.fid) + FIXS.map(x => opt(fidOf(x), fxLabel(x), fidOf(x) === l.fid)).join("");
+  const mk = MARKETS.map(([v, t]) => opt(v, t, v === l.market)).join("");
+  let sides;
+  if (l.market === "most") sides = opt("h", fx ? fx.home : "Home", l.side === "h") + opt("a", fx ? fx.away : "Away", l.side === "a") + opt("d", "Draw (level)", l.side === "d");
+  else if (needSide(l.market)) sides = opt("h", fx ? fx.home : "Home", l.side === "h") + opt("a", fx ? fx.away : "Away", l.side === "a");
+  else sides = opt("", "–", true);
+  const ls = LINEOPTS[l.market].slice();
+  if (l.market !== "most" && !ls.includes(+l.line)) ls.push(+l.line);
+  const lines = ls.map(L => opt(String(L), lineLab(l.market, L) + (LINEOPTS[l.market].includes(L) ? "" : " (not priced)"), L === +l.line)).join("") || opt("0", "–", true);
+  return `<div class="chk-row" data-i="${i}">
+    <select data-f="fid" aria-label="Match">${fxs}</select>
+    <select data-f="market" aria-label="Market">${mk}</select>
+    <select data-f="side" aria-label="Side"${needSide(l.market) ? "" : " disabled"}>${sides}</select>
+    <select data-f="line" aria-label="Line"${l.market === "most" ? " disabled" : ""}>${lines}</select>
+    <input data-f="odds" value="${esc(l.odds)}" placeholder="odds 4/6, evs, 1.67" aria-label="Odds" inputmode="text" autocomplete="off">
+    <button class="chk-x" data-rm="${i}" type="button" aria-label="Remove leg">×</button>
+    ${l.note ? `<div class="chk-note">${esc(l.note)}</div>` : ""}</div>`;
+}
+function renderRows(){ $("#chkRows").innerHTML = legs.map(legRow).join(""); renderOut(); }
+
+function showUnread(list){
+  $("#chkUnread").innerHTML = list.length
+    ? `<div class="chk-warnline"><b>Couldn't read ${list.length} line${list.length === 1 ? "" : "s"}.</b> Add ${list.length === 1 ? "it" : "them"} with the editor below.<ul>${list.map(u => `<li>${esc(u.text)} <span class="lg">(${esc(u.why)})</span></li>`).join("")}</ul></div>` : "";
+}
+function load(newLegs, unread){
+  legs = newLegs.length ? newLegs : [blank()];
+  ADV = "";
+  showUnread(unread);
+  renderRows();
+}
+
+const box = $("#chkBox");
+box.addEventListener("change", e => {
+  const el = e.target, row = el.closest(".chk-row");
+  if (!row || !el.dataset.f || el.dataset.f === "odds") return;
+  const l = legs[+row.dataset.i], f = el.dataset.f;
+  if (f === "fid") l.fid = el.value;
+  else if (f === "market"){ l.market = el.value; l.line = DEFLINE[l.market]; l.side = l.market === "most" ? "h" : l.side === "d" ? "h" : l.side; }
+  else if (f === "side") l.side = el.value;
+  else if (f === "line") l.line = +el.value;
+  l.note = ""; ADV = "";
+  renderRows();
+});
+box.addEventListener("input", e => {
+  const el = e.target, row = el.closest(".chk-row");
+  if (row && el.dataset.f === "odds"){ legs[+row.dataset.i].odds = el.value; ADV = ""; renderOut(); }
+});
+box.addEventListener("click", e => {
+  const rm = e.target.closest("[data-rm]");
+  ADV = "";
+  if (rm){ legs.splice(+rm.dataset.rm, 1); if (!legs.length) legs.push(blank()); renderRows(); return; }
+  const id = e.target.id;
+  if (id === "chkAdd"){ const last = legs[legs.length - 1]; legs.push(Object.assign(blank(), last && last.fid ? {fid: last.fid} : {})); renderRows(); }
+  else if (id === "chkRead"){ const r = parseSlip($("#chkPaste").value); load(r.legs, r.unread); }
+  else if (id === "chkClear"){ $("#chkPaste").value = ""; $("#chkAiMsg").textContent = ""; $("#chkOut").innerHTML = ""; load([], []); }
+});
+
+// ---- Ask Claude (optional): plain fetch from this page, with the visitor's own key
+const MODEL_IDS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"];
+const KEYSTORE = "efl_claude_key";
+const getKey = () => store.get(KEYSTORE) || "";
+$("#chkKey").value = getKey();
+const savedModel = store.get("efl_claude_model");
+if (MODEL_IDS.includes(savedModel)) $("#chkModel").value = savedModel;
+$("#chkKey").addEventListener("change", e => { const v = e.target.value.trim(); if (v) store.set(KEYSTORE, v); });
+$("#chkModel").addEventListener("change", e => store.set("efl_claude_model", e.target.value));
+$("#chkForget").addEventListener("click", () => {
+  try { localStorage.removeItem(KEYSTORE); } catch (err) {}
+  $("#chkKey").value = "";
+  $("#chkAiMsg").textContent = "Key forgotten.";
+});
+async function askClaude(system, user){
+  const key = $("#chkKey").value.trim();
+  if (!key) throw new Error("Paste your Anthropic API key first.");
+  store.set(KEYSTORE, key);
+  const model = MODEL_IDS.includes($("#chkModel").value) ? $("#chkModel").value : MODEL_IDS[0];
+  const headers = {"content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01",
+                   "anthropic-dangerous-direct-browser-access": "true"};
+  const body = {model, max_tokens: 4000, output_config: {effort: "low"}, system, messages: [{role: "user", content: user}]};
+  if (model !== "claude-haiku-5-5"){ headers["anthropic-beta"] = "server-side-fallback-2026-07-01"; body.fallbacks = "default"; }
+  let res;
+  try { res = await fetch("https://api.anthropic.com/v1/messages", {method: "POST", headers, body: JSON.stringify(body)}); }
+  catch (err){ throw new Error("Couldn't reach api.anthropic.com. Check your connection."); }
+  if (!res.ok){
+    let detail = "";
+    try { const j = await res.json(); detail = j && j.error && j.error.message ? ": " + j.error.message : ""; } catch (err) {}
+    if (res.status === 401) throw new Error("401: Claude rejected the key. Check it and try again.");
+    if (res.status === 429) throw new Error("429: rate limit or spend limit reached. Wait a bit, or check your limits in the Anthropic Console.");
+    throw new Error(`HTTP ${res.status}${detail}`);
+  }
+  const data = await res.json();
+  if (data.stop_reason === "refusal") return {refused: true, text: ""};
+  const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("");
+  return {refused: false, text};
+}
+async function guarded(btn, msgEl, work){
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = "Asking Claude…"; msgEl.textContent = "";
+  try { await work(); }
+  catch (err){ msgEl.textContent = err.message || String(err); }
+  finally { btn.disabled = false; btn.textContent = label; }
+}
+
+const READ_SYSTEM = "You turn a pasted football corners bet slip into JSON. Reply with ONLY a JSON array: no prose, no code fences. "
+  + "Each element is {\"home\": string, \"away\": string, \"market\": string, \"side\": string|null, \"line\": number|null, \"odds\": string}. "
+  + "home and away must be copied exactly from the fixture list you are given. "
+  + "Allowed markets: \"over\" (match total corners over line x.5), \"under\" (match total under x.5), \"tn\" (a team's corners N or more: side home or away, line N), "
+  + "\"tu\" (a team's corners under x.5: side home or away), \"both\" (both teams N or more corners: line N, side null), "
+  + "\"hcap\" (corner handicap for side home or away, line signed x.5 such as -1.5 or 1.5), \"most\" (most corners: side home, away or draw, line null). "
+  + "odds is exactly as written on the slip (a fraction like 4/6, evens, or decimal like 1.67), or an empty string if none. "
+  + "Leave out any line you cannot read as one of these markets. Do not invent legs.";
+const SIDE = Object.assign(Object.create(null), {home: "h", away: "a", draw: "d", h: "h", a: "a", d: "d"});
+function validateAi(arr){
+  const out = [], bad = [];
+  if (!Array.isArray(arr)) return {legs: out, bad: [{text: "Claude's reply wasn't a list", why: "not a JSON array"}]};
+  for (const g of arr){
+    const txt = (() => { try { return JSON.stringify(g); } catch (e) { return String(g); } })();
+    if (!g || typeof g !== "object"){ bad.push({text: txt, why: "not a leg"}); continue; }
+    const th = findTeam(String(g.home || "")), ta = findTeam(String(g.away || ""));
+    const fx = th && ta ? FIXS.find(x => x.home === th && x.away === ta) : null;
+    if (!fx){ bad.push({text: txt, why: "match not in the upcoming list"}); continue; }
+    if (typeof g.market !== "string" || !LINEOPTS[g.market]){ bad.push({text: txt, why: "unknown market"}); continue; }
+    const leg = {fid: fidOf(fx), market: g.market, side: "h", line: DEFLINE[g.market], odds: "", note: ""};
+    if (needSide(g.market)){
+      const s = SIDE[String(g.side || "").toLowerCase()];   // SIDE has no prototype, so odd strings give undefined
+      if (!s || (s === "d" && g.market !== "most")){ bad.push({text: txt, why: "side missing"}); continue; }
+      leg.side = s;
+    }
+    if (g.market !== "most"){
+      const L = Number(g.line);
+      if (!isFinite(L) || g.line === null || g.line === ""){ bad.push({text: txt, why: "line missing"}); continue; }
+      leg.line = L;
+    }
+    const key = legKey(leg);
+    if (!key || prob(fx.lines, key) == null){ bad.push({text: txt, why: "that line isn't priced"}); continue; }
+    const o = g.odds == null ? "" : String(g.odds).trim();
+    if (o && parseOdds(o) == null){ bad.push({text: txt, why: "odds not understood"}); continue; }
+    leg.odds = o;
+    out.push(leg);
+  }
+  return {legs: out, bad};
+}
+function stripFences(s){ return String(s).trim().replace(/^```[a-z]*\s*/i, "").replace(/\s*```$/, "").trim(); }
+$("#chkAiRead").addEventListener("click", () => guarded($("#chkAiRead"), $("#chkAiMsg"), async () => {
+  const slip = $("#chkPaste").value.trim();
+  if (!slip) throw new Error("Paste your slip into the box first.");
+  if (!FIXS.length) throw new Error("There are no upcoming matches on this page to match the slip against.");
+  const user = "Upcoming fixtures (use these exact names):\n" + FIXS.map(x => `- ${x.home} v ${x.away} (${x.date})`).join("\n")
+    + "\n\nSlip:\n" + slip;
+  const r = await askClaude(READ_SYSTEM, user);
+  if (r.refused){ $("#chkAiMsg").textContent = "Claude declined this one."; return; }
+  let arr;
+  try { arr = JSON.parse(stripFences(r.text)); } catch (err){ throw new Error("Claude's reply wasn't valid JSON. Try again, or use the editor."); }
+  const v = validateAi(arr);
+  load(v.legs, v.bad);
+  $("#chkAiMsg").textContent = `Claude read ${v.legs.length} leg${v.legs.length === 1 ? "" : "s"}${v.bad.length ? `; ${v.bad.length} couldn't be used` : ""}. Check them before relying on them.`;
+}));
+
+const ADV_SYSTEM = "You are reviewing a pre-match corners bet slip for an EFL bettor using a statistical model. Use ONLY the numbers given. "
+  + "Never estimate or invent a probability or a price; if something isn't in the table, say so. "
+  + "Give a short plain-English verdict per leg, then the recommended slip, in under 200 words. "
+  + "Remind the reader that the model is not a guarantee.";
+function adviceText(C){
+  const lines = C.rs.map((r, i) => `${i + 1}. ${r.words}${r.fx ? " (" + r.fx.home + " v " + r.fx.away + ")" : ""} | model ${r.p != null ? pct(r.p) : "n/a"} | odds ${r.dec ? String(r.l.odds).trim() : "n/a"} | implied ${r.implied != null ? pct(r.implied) : "n/a"} | edge ${r.edge != null ? Math.round(r.edge * 100) + "%" : "n/a"} | verdict: ${r.tags.length ? r.tags.join(", ") : r.verdict}${r.same ? " | same match as another leg" : ""}${r.fix ? " | suggested: " + descKey(r.fix.key, r.fx) + " " + pct(r.fix.p) : ""}`);
+  const ev = C.P != null && C.odds != null ? Math.round((C.P * C.odds - 1) * 100) + "% of stake" : "n/a";
+  return lines.join("\n") + `\n\nCombined chance: ${C.P != null ? pct(C.P) : "n/a"}. Combined odds: ${C.odds ? C.odds.toFixed(2) : "n/a"}. Expected return: ${ev}.`
+    + (C.fixes.length ? "\nSuggested changes:\n" + C.fixes.map(f => "- " + f).join("\n") : "");
+}
+$("#chkAiAdvice").addEventListener("click", () => guarded($("#chkAiAdvice"), $("#chkAiMsg"), async () => {
+  const C = compute();
+  if (!C.rs.some(r => r.p != null)) throw new Error("Add at least one priced leg first.");
+  const r = await askClaude(ADV_SYSTEM, adviceText(C));
+  const text = r.refused ? "Claude declined this one." : r.text.trim() || "Claude sent no text.";
+  ADV = text;
+  renderOut();
+}));
+
+// ---- go
+if (!FIXS.length){
+  setSum("chkSum", "no upcoming matches");
+  $("#chkMain").querySelectorAll("button,textarea").forEach(el => el.disabled = true);
+  $("#chkRows").innerHTML = `<div class="what">No matches with model lines are coming up right now. The checker needs an upcoming gameweek on this page.</div>`;
+} else { setSum("chkSum", `${FIXS.length} upcoming matches`); renderRows(); }
+})();
 
 function render(){ renderTabs(); renderLede(); renderAccas(); renderCalls(); renderHighlights(); renderWarnings(); renderCleanSheets(); renderCardsSection(); renderFixtures(); renderTrack(); renderTeams(); }
 render();
