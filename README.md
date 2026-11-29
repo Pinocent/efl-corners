@@ -192,72 +192,61 @@ their running record).
   and 64% in 2025-26 (legs 93% and 90%); the 3-leg 91% and 72%. Sky Bet's price
   for four such legs is short (the model's fair price is about 1.4), so the page
   shows the fair price: only worth backing if the real price is longer.
-- **Medium acca: bigger price, still realistic.** Six legs, one per match, each
-  the match's most likely leg at 60-75% (`MEDIUM_BAND`) from any line the Bet
-  checker prices (match totals, team N+, both teams N+, corner handicaps,
-  `MEDIUM_KINDS`: both teams 3+, fav +0.5/+1.5/+2.5/-0.5/-1.5, dog +2.5/+3.5,
-  fav 4+/5+/6+, dog 3+/4+, over 7.5/8.5, under 10.5-13.5), the six most likely
-  of the gameweek. Those leg types are the ones where the model's chance and
-  the real hit rate were within 3 points on 2018-19 + 2021-24 and on each of
-  2024-25 and 2025-26. The fair price is about 4/1 to 5/1 (5.7 decimal, range
-  5.6-6.6): chance 17%, so about 1 gameweek in 6. Backtest (replay of this
-  model, about 60 buildable gameweeks a season): legs hit 74% and 77% against
-  75% predicted; the acca landed 10 of 59 gameweeks in 2024-25 (17%) and 16 of
-  60 in 2025-26 (27%), 21% over the six seasons replayed (model: 17%). Six legs
-  at 60-75% rather than three or four at 55-70% because the leg count has to
-  come from the price you want: the landing rate is the model's chance, about
-  1 over the price, whichever legs make it, so the legs were chosen for how
-  well their chances held up.
-- **Long shot: the calls, with more certainty as the trade-off.** A bigger
-  version of the board's own corner calls (Corner dominance, Corners total,
-  Both 4+ corners). Each match's strongest corner call is stepped down line by
-  line to a safer one of the same kind (`step_down`, using `checker.safer`:
-  home most corners to home +0.5 to +1.5, over 10.5 to over 9.5 to over 8.5,
-  under 10.5 to under 11.5, both 4+ to both 3+) until the model gives that line
-  at least 90% (`LONG_STEP`); a call already that sure is kept as it is. The
-  acca is the six (`LONG_LEGS`) most likely stepped legs, one per match, none
-  dropped for being too safe (a 93% cap, like the Banker's, cost landing and
-  added no price). The model expects every leg to win, but usually one lets it
-  down. Built only when six matches have a corner call (about 8 in 10 of the
-  full gameweeks of 20+ matches; midweek rounds often have too few, and show
-  "None"). Calls are the ones frozen with each prediction (`calls` column of
-  `data/predictions.csv`); for a replay, `evaluate.corner_calls` works them out
-  again from `eh`, `ea` the way the board does.
+- **Medium acca: the Banker made longer.** The same safest-leg pool and
+  ranking as the Banker, taken seven deep (`MEDIUM_LEGS`), one leg per match.
+  Its first four legs are the Banker's. Built only when seven matches have a
+  Banker leg. Back-tested at 6, 7 and 8 legs (2017-18 to 2025-26): 6 legs landed
+  51-67% at a fair price of about 1.8-1.9, 7 legs 38-63% at about 2.0-2.2, 8
+  legs 36-57% at about 2.2-2.5. Seven kept: it lands clearly less often than
+  the Banker (51% against 66% overall) and clearly more than the Long shot
+  (33%), with a bigger price at each step.
+- **Long shot: a 12-fold from the calls, thresholds lowered.** Each match's
+  strongest board corner call (Corner dominance, Corners total, Both 4+
+  corners) is stepped down line by line to a safer one of the same kind
+  (`step_down`, using `checker.safer`: home most corners to home +0.5 to +1.5,
+  over 10.5 to over 9.5 to over 8.5, under 10.5 to under 11.5, both 4+ to both
+  3+) until the model gives that line at least `LONG_STEP` = 90%. The acca is
+  the 12 (`LONG_LEGS`) most likely, one per match; legs can sit on the same
+  matches as the Banker's. If fewer than 12 matches have a call, the rest are
+  topped up from the other matches' leanings (the side expected to win more
+  corners, or the total over/under the league's main line, whichever the model
+  rates higher), stepped down the same way. Every leg is at least 90%; with
+  fewer than 12 matches that qualify there is no Long shot. Calls are the ones
+  frozen with each prediction (`calls` column of `data/predictions.csv`); for a
+  replay, `evaluate.corner_calls` works them out again from `eh`, `ea`.
 
-  Chosen on 2018-19 and 2021-24 as the biggest typical fair price (S 84-97%, 3-10
-  legs, with and without a cap) that lands in at least half the gameweeks it is
-  built for in every season. Walk-forward replay (calls and corner lines
-  recomputed, line = the league's season average so far):
+  `LONG_STEP` was chosen by back-test as the highest of 0.85, 0.88, 0.90 (0.92
+  and above are built in too few gameweeks) that keeps the ladder in every
+  season: Long shot landing below the Medium's, at a bigger price. Walk-forward
+  replay (calls and corner lines recomputed, line = the league's season average
+  so far). Built / landed % / typical fair odds:
 
-  | Season | Built | Landed | Typical fair | Legs hit (model said) |
-  |---|---|---|---|---|
-  | 2018-19 | 30 of 67 | 17 (57%) | 1.8 | 91.1% (90.1%) |
-  | 2021-22 | 27 of 69 | 14 (52%) | 1.7 | 90.1% (91.3%) |
-  | 2022-23 | 38 of 69 | 23 (61%) | 1.7 | 92.1% (91.7%) |
-  | 2023-24 | 41 of 65 | 26 (63%) | 1.7 | 92.3% (91.4%) |
-  | 2024-25 (confirm) | 42 of 68 | 31 (74%) | 1.7 | 95.6% (91.8%) |
-  | 2025-26 (confirm) | 41 of 65 | 23 (56%) | 1.7 | 91.1% (91.1%) |
+  | Season | Banker | Medium (7) | Long shot, 0.90 | Long, 0.88 | Long, 0.85 |
+  |---|---|---|---|---|---|
+  | 2017-18 | 58 / 67% / 1.5 | 52 / 38% / 2.2 | 36 / 33% / 2.9 | 46 / 26% / 3.3 | 53 / 17% / 4.5 |
+  | 2018-19 | 54 / 63% / 1.5 | 51 / 55% / 2.1 | 31 / 26% / 2.8 | 46 / 17% / 3.3 | 50 / 14% / 4.5 |
+  | 2021-22 | 63 / 70% / 1.5 | 60 / 52% / 2.1 | 40 / 40% / 2.7 | 50 / 28% / 3.3 | 54 / 24% / 4.5 |
+  | 2022-23 | 58 / 71% / 1.4 | 57 / 53% / 2.0 | 44 / 34% / 2.8 | 49 / 31% / 3.2 | 55 / 18% / 4.6 |
+  | 2023-24 | 60 / 53% / 1.5 | 55 / 49% / 2.0 | 40 / 30% / 2.8 | 47 / 21% / 3.3 | 53 / 26% / 4.6 |
+  | 2024-25 | 58 / 78% / 1.4 | 54 / 63% / 2.0 | 44 / 39% / 2.8 | 48 / 40% / 3.3 | 54 / 18% / 4.7 |
+  | 2025-26 | 59 / 63% / 1.4 | 58 / 50% / 2.0 | 46 / 30% / 2.7 | 50 / 28% / 3.2 | 56 / 14% / 4.6 |
+  | All | 410 / 66% | 387 / 51% | 281 / 33% | 336 / 27% | 375 / 19% |
 
-  Overall 134 of 219 (61%; the model says 58%), fair price about 8/11 (1.5 to
-  2.0). Both confirm seasons cleared 50%. It is not a different bet from the
-  Banker: 87% of its legs sit on a match that has a Banker leg and 46% on one
-  of the Banker's four, and when it lands the Banker has landed 89% of the time.
-  What it adds is a slightly bigger price (1.7 against 1.4-1.5) for six legs
-  instead of four. The margin is thin: 2021-22 was 52% on 27 gameweeks, and
-  5 legs at 90% gives 55%+ in every season at a fair price of 1.55 and is the
-  safer-landing alternative. Fair odds only, as with the Medium.
+  Banker and Medium are not tuned; the Long shot's step was the only choice.
 - **Fair prices only.** Neither the Medium nor the Long shot has a Sky Bet price
   on the page: the legs include lines the nightly price check doesn't collect.
   Their legs can be loaded into the Bet checker (the "Check in bet checker"
   button on each card) to compare with the real price.
 - **Record.** Legs and accas are marked against the result like any call. Legs
   can change until a gameweek's last kick-off, so only finished gameweeks
-  count. The Medium's legs are worked out from the expected corners
-  frozen in the predictions log (`eh`, `ea`) and the Long shot's from the calls frozen there, so the record to date was built
-  for every earlier gameweek this season in the same way as the live accas
-  (nothing extra is stored): banker 69 of 78 legs landed, 13 of 20 gameweeks;
-  medium 84 of 114 legs, 3 of 18 gameweeks; the long shot's record (rebuilt as the stepped-down calls; 2026-27 so
-  far 6 of 13 gameweeks, 67 of 78 legs) is on the board. Changing a band, step or leg list changes that record retroactively.
+  count. The Medium's legs come from the Banker legs frozen in the predictions
+  log (`bank`) and the Long shot's from the calls frozen there (and expected
+  corners `eh`, `ea` for the top-up), so the record to date is rebuilt for
+  every earlier gameweek this season in the same way as the live accas
+  (nothing extra is stored). Replayed from the log on 29 Nov 2026: banker 64 of
+  72 legs, 12 of 18 gameweeks; medium 99 of 112 legs, 6 of 16; long shot 104 of
+  120 legs, 2 of 10. Changing a pool, step or leg count changes that record
+  retroactively.
 
 ## Goal-difference form (tested, off)
 

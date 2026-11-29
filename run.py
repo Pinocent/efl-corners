@@ -584,7 +584,7 @@ def main():
             print(describe_acca(w["banker"], "Banker acca (4 legs)"))
             if w["banker3"]:
                 print(describe_acca(w["banker3"], "Banker acca, 3-leg alternative"))
-            print(describe_acca(w["medium"], "Medium acca (6 legs)"))
+            print(describe_acca(w["medium"], "Medium acca (7 legs)"))
             print(describe_acca(w["long"], "Long shot"))
     done = [v for v in reviews if v["model"] == "v3"]
     if done:

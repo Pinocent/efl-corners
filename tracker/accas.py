@@ -22,20 +22,15 @@ dropped: at that chance the price is worthless. The gameweek's Banker acca is
 the four strongest of those legs, one per match; the 3-leg alternative is the
 top three of the same four.
 
-Medium and Long shot legs are worked out from the expected corners frozen in
-the same log (eh, ea), so every logged gameweek can be rebuilt. Each match
-offers any line the Bet checker prices (checker.line_table: match totals, team
-N+, both teams N+, handicaps), restricted to the leg types whose chances held
-up out of sample, and each acca takes one leg per match:
-
-  Medium     6 legs, each 60-75% (the match's most likely whitelisted leg in
-             that band), the six most likely. Fair price about 4/1 to 6/1.
-  Long shot  the board's own corner calls (Corner dominance, Corners total,
-             Both 4+ corners), one per match (the strongest call), each
-             stepped down line by line (checker.safer) until the model gives
-             it at least LONG_STEP; the LONG_LEGS most likely, one per match.
-             It's the calls with more certainty as the trade-off: the model
-             thinks every leg should win, but usually one lets it down.
+The accas are a ladder by length. Banker: the four safest legs. Medium: the
+Banker made longer, the seven safest legs of the same pool and ranking (its
+first four legs are the Banker's). Long shot: LONG_LEGS (12) of the model's
+corner calls, each stepped down line by line (checker.safer) to a safer line
+until the model gives it at least LONG_STEP, one leg per match; matches with
+no call are topped up with the model's leaning (the side expected to win more
+corners, or the total over/under the main line) treated the same way. The
+Long shot's legs come from the calls frozen in the log (or the expected
+corners eh, ea), so every logged gameweek can be rebuilt.
 
 Back-test (walk-forward replay, 2024-25 and 2025-26, ~64 gameweeks each):
 see README. Every leg type is checked on both seasons; fair odds are only
@@ -58,14 +53,11 @@ MEDIUM_MARKET = "Medium leg"
 LONG_MARKET = "Long shot leg"
 CORNER_MARKETS = (MARKET, MEDIUM_MARKET, LONG_MARKET)
 
-MEDIUM_LEGS = 6
-MEDIUM_BAND = (0.60, 0.75)
-# Long shot: chosen on 2018-19 and 2021-24 so that it lands in at least half the
-# gameweeks it is built for in every season (confirmed on 2024-25, 2025-26): the
-# biggest price that does that was 6 legs at 90%+. No cap on how safe a leg is:
-# dropping legs above BANKER_CAP cost landing without adding price.
-LONG_STEP = 0.90           # step each call down until the model's chance is at least this
-LONG_LEGS = 6
+MEDIUM_LEGS = 7            # the Banker's pool and ranking, longer
+# Long shot: 12 calls stepped down until the model gives each at least LONG_STEP
+# (chosen by back-test, see README).
+LONG_STEP = 0.90
+LONG_LEGS = 12
 CALL_MARKETS = ("Corner dominance", "Corners total", "Both 4+ corners")
 
 # name -> threshold. Chosen on 2018-19 + 2021-24 (the lowest chance at which the
@@ -101,66 +93,6 @@ def _leg_chances(eh, ea):
         "under12.5": (pr(lambda h, a: h + a < 12.5), "Under 12.5"),
         "over7.5": (pr(lambda h, a: h + a > 7.5), "Over 7.5"),
     }
-
-
-# Leg types for the Medium. A kind is who ("fav" = the side with
-# the higher expected corners, "dog" the other) and the line, over every line
-# the Bet checker prices. Kept only if the model's chance and the real hit rate
-# were within 3 points on 2018-19 + 2021-24 and on each of 2024-25 and 2025-26,
-# over the chances it is used at (55-80%).
-MEDIUM_KINDS = (
-    "both 3+", "dog +2.5", "dog +3.5", "dog 3+", "dog 4+", "fav +0.5", "fav +1.5", "fav +2.5", "fav -0.5",
-    "fav -1.5", "fav 4+", "fav 5+", "fav 6+", "over 7.5", "over 8.5", "under 10.5", "under 11.5",
-    "under 12.5", "under 13.5")
-
-TOTAL_LINES = [x + 0.5 for x in range(6, 15)]      # as checker.line_table
-TEAM_N = range(3, 10)
-BOTH_N = range(2, 7)
-HANDICAPS = [x + 0.5 for x in range(-4, 4)]
-
-
-def line_legs(eh, ea):
-    """
-    Every line the Bet checker prices for one match, as
-    {kind: (chance, pick text)}.
-    """
-    j = markets.corner_joint(eh, ea, PARAMS["total_size"], PARAMS["split_kappa"])
-    home_fav = eh >= ea
-    role = {"h": "fav" if home_fav else "dog", "a": "dog" if home_fav else "fav"}
-    name = {"h": "Home", "a": "Away"}
-
-    def pr(f):
-        return sum(p for (h, a), p in j.items() if f(h, a))
-    out = {}
-    for L in TOTAL_LINES:
-        out[f"over {L}"] = (pr(lambda h, a, L=L: h + a > L), f"Over {L}")
-        out[f"under {L}"] = (pr(lambda h, a, L=L: h + a < L), f"Under {L}")
-    for n in BOTH_N:
-        out[f"both {n}+"] = (pr(lambda h, a, n=n: h >= n and a >= n), f"Both {n}+")
-    for s in "ha":
-        mine = (lambda h, a: h) if s == "h" else (lambda h, a: a)
-        theirs = (lambda h, a: a) if s == "h" else (lambda h, a: h)
-        for n in TEAM_N:
-            out[f"{role[s]} {n}+"] = (pr(lambda h, a, n=n, mine=mine: mine(h, a) >= n), f"{name[s]} {n}+")
-        for L in HANDICAPS:
-            out[f"{role[s]} {L:+.1f}"] = (pr(lambda h, a, L=L, mine=mine, theirs=theirs:
-                                             mine(h, a) - theirs(h, a) + L > 0), f"{name[s]} {L:+.1f}")
-    return out
-
-
-def band_leg(eh, ea, kinds, band, market):
-    """
-    The match's most likely leg of those kinds whose chance is inside the band
-    (inclusive), as a stored-call-shaped dict {market, pick, p, kind}, or None.
-    """
-    lo, hi = band
-    best = None
-    for kind, (p, pick) in line_legs(eh, ea).items():
-        if kind in kinds and lo <= p <= hi and (best is None or (p, kind) > (best[0], best[2])):
-            best = (p, pick, kind)
-    if not best:
-        return None
-    return {"market": market, "pick": best[1], "p": round(best[0], 3), "kind": best[2]}
 
 
 def banker_leg(eh, ea, bars=None, cap=BANKER_CAP):
@@ -250,32 +182,9 @@ def _num(x):
         return None
 
 
-def match_legs(rows, kinds, band, market):
-    """
-    One leg per match with a prediction (expected corners eh, ea): the most
-    likely of `kinds` inside `band`, marked if the corners are known. Sorted
-    most likely first.
-    """
-    out = []
-    for r in rows:
-        eh, ea = _num(r.get("eh")), _num(r.get("ea"))
-        if eh is None or ea is None:
-            continue
-        c = band_leg(eh, ea, kinds, band, market)
-        if not c:
-            continue
-        hc, ac = _num(r.get("hc")), _num(r.get("ac"))
-        if hc is not None and ac is not None:
-            c["hit"] = bool(landed(c["pick"], int(hc), int(ac)))
-        out.append((c["p"], r["home"], r, c))
-    out.sort(key=lambda t: (-t[0], t[1]))
-    return out
-
-
 def pick_medium(rows, n=MEDIUM_LEGS):
-    """The n most likely Medium legs, one per match. [] if fewer than n matches have one."""
-    cands = match_legs(rows, MEDIUM_KINDS, MEDIUM_BAND, MEDIUM_MARKET)
-    return [_leg(r, c, c["kind"]) for _, _, r, c in cands[:n]] if len(cands) >= n else []
+    """The Banker made longer: its n safest legs, one per match. [] if fewer than n."""
+    return [dict(l, market=MEDIUM_MARKET) for l in pick_banker(rows, n)]
 
 
 def _corner_calls(row):
@@ -334,28 +243,67 @@ def step_down(call, eh, ea, step=LONG_STEP):
     return key, p, _key_pick(key)
 
 
-def pick_long(rows, n=LONG_LEGS, step=LONG_STEP):
+def _lean(row, eh, ea):
     """
-    The Long shot: each match's strongest corner call stepped down to a safer
-    line (see step_down), then the n most likely, one per match. [] if fewer
-    than n matches have a call.
+    The model's leaning on a match with no corner call, as a call-shaped dict:
+    the more likely of "the expected-corners side wins more corners" and the
+    total over/under the match's main line.
     """
-    cands = []
-    for r in rows:
-        eh, ea = _num(r.get("eh")), _num(r.get("ea"))
-        calls = _corner_calls(r)
-        if eh is None or ea is None or not calls:
+    from . import checker, evaluate
+    table = checker.line_table(eh, ea)
+    opts = []
+    key = "hm" if eh >= ea else "am"
+    opts.append({"market": "Corner dominance", "pick": "Home" if key == "hm" else "Away", "p": table[key]})
+    line = _num(row.get("line")) or evaluate.BOOK_LINE.get(row.get("league"), 10.5)
+    o = table.get(f"o{line}")
+    if o is not None:
+        opts.append({"market": "Corners total", "pick": f"Over {line}", "p": o} if o >= 0.5
+                     else {"market": "Corners total", "pick": f"Under {line}", "p": round(1 - o, 3)})
+    return max(opts, key=lambda c: c["p"])
+
+
+def long_leg(row, step=LONG_STEP):
+    """
+    One match's Long shot leg: (leg dict, from_call) or None. The strongest
+    corner call, else the model's leaning, stepped down to at least `step`.
+    """
+    eh, ea = _num(row.get("eh")), _num(row.get("ea"))
+    if eh is None or ea is None:
+        return None
+    calls = _corner_calls(row)
+    for src, base in (("call", max(calls, key=lambda c: c["p"]) if calls else None),
+                      ("lean", _lean(row, eh, ea))):
+        if base is None:
             continue
-        call = max(calls, key=lambda c: c["p"])
-        key, p, pick = step_down(call, eh, ea, step)
-        c = {"market": LONG_MARKET, "pick": pick, "p": round(p, 3), "kind": key, "call": call}
-        hc, ac = _num(r.get("hc")), _num(r.get("ac"))
+        key, p, pick = step_down(base, eh, ea, step)
+        if p < step:
+            continue
+        c = {"market": LONG_MARKET, "pick": pick, "p": round(p, 3), "kind": key, src: base}
+        hc, ac = _num(row.get("hc")), _num(row.get("ac"))
         if hc is not None and ac is not None:
             c["hit"] = bool(landed(pick, int(hc), int(ac)))
-        cands.append((c["p"], r["home"], r, c))
-    cands.sort(key=lambda t: (-t[0], t[1]))
-    top = [dict(_leg(r, c, c["kind"]), call=c["call"]) for _, _, r, c in cands[:n]]
-    return top if len(top) == n else []
+        return c, src == "call"
+    return None
+
+
+def pick_long(rows, n=LONG_LEGS, step=LONG_STEP):
+    """
+    The Long shot: n legs, one per match. Every match's strongest corner call
+    stepped down to a safer line (see step_down) comes first, the n most
+    likely; if fewer than n matches have one, the rest are topped up from the
+    other matches' leanings, stepped the same way. Every leg is at least
+    `step`. [] if there aren't n such matches.
+    """
+    calls, leans = [], []
+    for r in rows:
+        got = long_leg(r, step)
+        if got:
+            (calls if got[1] else leans).append((got[0]["p"], r["home"], r, got[0]))
+    for xs in (calls, leans):
+        xs.sort(key=lambda t: (-t[0], t[1]))
+    top = (calls[:n] + leans[:max(0, n - len(calls))])
+    legs = [dict(_leg(r, c, c["kind"]), **{k: c[k] for k in ("call", "lean") if k in c}) for _, _, r, c in top]
+    return legs if len(legs) == n else []
 
 
 def build(rows):
