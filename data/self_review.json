@@ -40,7 +40,8 @@
   "2026-11-03",
   "2026-11-06",
   "2026-11-20",
-  "2026-11-24"
+  "2026-11-24",
+  "2026-11-27"
  ],
  "reviews": [
   {
@@ -175,6 +176,15 @@
    "label": "Midweek \u00b7 Tue 24 \u2013 Thu 26 Nov",
    "matches": 500,
    "round": "2026-11-24"
+  },
+  {
+   "changes": [],
+   "date": "2026-11-29",
+   "flags": [],
+   "gameweek": 25,
+   "label": "Weekend \u00b7 Fri 27 \u2013 Sat 28 Nov",
+   "matches": 534,
+   "round": "2026-11-27"
   }
  ],
  "version": ""
