@@ -57,6 +57,7 @@ MEDIUM_LEGS = 7            # the Banker's pool and ranking, longer
 # Long shot: 12 calls stepped down until the model gives each at least LONG_STEP
 # (chosen by back-test, see README).
 LONG_STEP = 0.90
+LONG_FLOOR = 0.85             # a leg the table can't step to LONG_STEP (under 14.5, +3.5 are the last lines) still counts from here
 LONG_LEGS = 12
 CALL_MARKETS = ("Corner dominance", "Corners total", "Both 4+ corners")
 
@@ -262,7 +263,7 @@ def _lean(row, eh, ea):
     return max(opts, key=lambda c: c["p"])
 
 
-def long_leg(row, step=LONG_STEP):
+def long_leg(row, step=LONG_STEP, floor=LONG_FLOOR):
     """
     One match's Long shot leg: (leg dict, from_call) or None. The strongest
     corner call, else the model's leaning, stepped down to at least `step`.
@@ -276,7 +277,7 @@ def long_leg(row, step=LONG_STEP):
         if base is None:
             continue
         key, p, pick = step_down(base, eh, ea, step)
-        if p < step:
+        if p < min(step, floor):
             continue
         c = {"market": LONG_MARKET, "pick": pick, "p": round(p, 3), "kind": key, src: base}
         hc, ac = _num(row.get("hc")), _num(row.get("ac"))
@@ -291,8 +292,9 @@ def pick_long(rows, n=LONG_LEGS, step=LONG_STEP):
     The Long shot: n legs, one per match. Every match's strongest corner call
     stepped down to a safer line (see step_down) comes first, the n most
     likely; if fewer than n matches have one, the rest are topped up from the
-    other matches' leanings, stepped the same way. Every leg is at least
-    `step`. [] if there aren't n such matches.
+    other matches' leanings, stepped the same way. Every leg is stepped to at
+    least `step` where the line table allows, and is at least LONG_FLOOR.
+    [] if there aren't n such matches.
     """
     calls, leans = [], []
     for r in rows:

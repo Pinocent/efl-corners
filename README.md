@@ -210,8 +210,11 @@ their running record).
   matches as the Banker's. If fewer than 12 matches have a call, the rest are
   topped up from the other matches' leanings (the side expected to win more
   corners, or the total over/under the league's main line, whichever the model
-  rates higher), stepped down the same way. Every leg is at least 90%; with
-  fewer than 12 matches that qualify there is no Long shot. Calls are the ones
+  rates higher), stepped down the same way. Every leg is stepped to 90% where
+  the lines allow; where they run out (under 14.5, +3.5) a leg still counts
+  from `LONG_FLOOR` = 85%. With fewer than 12 matches that qualify there is no
+  Long shot. Replayed 2017-26 it was built in about 4 gameweeks in 5 and
+  landed in 32% of them, typical fair price about 3.0. Calls are the ones
   frozen with each prediction (`calls` column of `data/predictions.csv`); for a
   replay, `evaluate.corner_calls` works them out again from `eh`, `ea`.
 
