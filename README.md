@@ -212,7 +212,8 @@ their running record).
   corners, or the total over/under the league's main line, whichever the model
   rates higher), stepped down the same way. Every leg is stepped to 90% where
   the lines allow; where they run out (under 14.5, +3.5) a leg still counts
-  from `LONG_FLOOR` = 85%. With fewer than 12 matches that qualify there is no
+  from `LONG_FLOOR` = 85%. Past 12, any further match whose leg is at least
+  `LONG_EXTRA` = 93% joins too (up to `LONG_MAX` = 20 legs). With fewer than 12 matches that qualify there is no
   Long shot. Replayed 2017-26 it was built in about 4 gameweeks in 5 and
   landed in 32% of them, typical fair price about 3.0. Calls are the ones
   frozen with each prediction (`calls` column of `data/predictions.csv`); for a

@@ -220,13 +220,15 @@ class LongShot(unittest.TestCase):
     def test_twelve_calls_means_no_top_up(self):
         rows = with_calls(slate(30), 14)
         legs = accas.pick_long(rows)
-        self.assertEqual(len(legs), 12)
-        self.assertTrue(all("call" in l for l in legs))
-        self.assertEqual([l["p"] for l in legs], sorted((l["p"] for l in legs), reverse=True))
+        self.assertTrue(all("call" in l for l in legs[:12]))       # the first 12 are all calls
+        self.assertEqual([l["p"] for l in legs[:12]], sorted((l["p"] for l in legs[:12]), reverse=True))
+        self.assertTrue(all(l["p"] >= accas.LONG_EXTRA for l in legs[12:]))   # anything past 12 is very sure
+        self.assertLessEqual(len(legs), accas.LONG_MAX)
 
     def test_fewer_than_twelve_matches_gives_none(self):
         self.assertEqual(accas.pick_long(slate(11)), [])
         self.assertEqual(len(accas.pick_long(slate(12))) in (0, 12), True)
+        self.assertEqual(len(accas.pick_long(slate(13))) in (0, 12, 13), True)
         self.assertEqual(accas.pick_long([]), [])
         self.assertEqual(accas.pick_long(slate(30, eh="", ea="")), [])
         self.assertIsNone(accas.build(slate(11))["long"])
@@ -245,8 +247,18 @@ class LongShot(unittest.TestCase):
             r["calls"] = json.dumps([{"market": "Corner dominance", "pick": "Home", "p": 0.95},
                                      {"market": "Corners total", "pick": "Over 10.5", "p": 0.7}])
         legs = accas.pick_long(rows)
-        self.assertEqual(len(legs), accas.LONG_LEGS)
+        self.assertTrue(accas.LONG_LEGS <= len(legs) <= accas.LONG_MAX)
+        self.assertTrue(all(l["p"] >= accas.LONG_EXTRA for l in legs[accas.LONG_LEGS:]))
         self.assertTrue(all(l["call"]["market"] == "Corner dominance" and l["pick"] == "Home most" for l in legs))
+
+    def test_it_can_run_past_twelve_only_with_very_sure_legs(self):
+        rows = with_calls(slate(30), 30)
+        legs = accas.pick_long(rows)
+        self.assertGreaterEqual(len(legs), 12)
+        self.assertLessEqual(len(legs), accas.LONG_MAX)
+        self.assertEqual(len({(l["home"], l["away"]) for l in legs}), len(legs))
+        self.assertTrue(all(l["p"] >= accas.LONG_EXTRA for l in legs[12:]))
+
 
 class StepDownAndMarking(unittest.TestCase):
     def test_calls_step_down_line_by_line(self):

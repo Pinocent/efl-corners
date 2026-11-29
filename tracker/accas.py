@@ -59,6 +59,8 @@ MEDIUM_LEGS = 7            # the Banker's pool and ranking, longer
 LONG_STEP = 0.90
 LONG_FLOOR = 0.85             # a leg the table can't step to LONG_STEP (under 14.5, +3.5 are the last lines) still counts from here
 LONG_LEGS = 12
+LONG_EXTRA = 0.93             # past 12 legs, any further match whose leg is at least this sure joins too
+LONG_MAX = 20
 CALL_MARKETS = ("Corner dominance", "Corners total", "Both 4+ corners")
 
 # name -> threshold. Chosen on 2018-19 + 2021-24 (the lowest chance at which the
@@ -304,8 +306,12 @@ def pick_long(rows, n=LONG_LEGS, step=LONG_STEP):
     for xs in (calls, leans):
         xs.sort(key=lambda t: (-t[0], t[1]))
     top = (calls[:n] + leans[:max(0, n - len(calls))])
+    if len(top) == n:                  # it can run longer when more legs look this good
+        more = sorted((t for t in calls[n:] + leans if t not in top and t[0] >= LONG_EXTRA),
+                      key=lambda t: (-t[0], t[1]))
+        top += more[:max(0, LONG_MAX - n)]
     legs = [dict(_leg(r, c, c["kind"]), **{k: c[k] for k in ("call", "lean") if k in c}) for _, _, r, c in top]
-    return legs if len(legs) == n else []
+    return legs if len(legs) >= n else []
 
 
 def build(rows):
