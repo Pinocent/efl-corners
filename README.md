@@ -117,6 +117,23 @@ Tested with `backtest.py`: chosen on 2018-19 and 2021-24, checked on 2024-26.
   gain on 2018-24 that didn't hold on 2024-26, for corners or cards. Left off
   (`mgr_weight` 1.0); the data is kept so it can be retested.
 
+## Changes, November 2026: bet on price, not just confidence
+
+Live calls from 28 Aug to 27 Nov landed 62.5% against the 64.9% the model gave
+them: close. But Sky Bet's prices averaged about 1.45, which needs 69% to break
+even, so £1 on each of the 87 priced calls lost 14.5%. Accumulators multiply that
+loss with every leg (about -9% a single, -24% a treble, -42% a 6-fold).
+
+- **Bet slip** (replaces "Recommended accumulator"): only calls whose price
+  beats the model's chance less 2.5 points (`BET_SHADE` in
+  `tracker/evaluate.py`), one per match, best edge first. Singles are the main
+  bet, then a double, and a 3-4 leg fun acca for a small stake. Calls without a
+  price are never on the slip.
+- **Corner dominance bar** 70% (was 65%): fewer calls, landing 76% on 2024-26.
+- **Expected corner totals** pulled 20% towards the league mean (`total_shrink`
+  0.8, `tracker/model.py`): a small, consistent gain on both the tuning and
+  test seasons.
+
 ## The weekly self-review
 
 After each gameweek is marked, the model checks itself (`tracker/review.py`)

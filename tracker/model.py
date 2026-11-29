@@ -67,6 +67,10 @@ PARAMS = {
     # (-0.15 to -0.2 best); on 2024-26 corner dominance calls went from 529 to
     # 806 at 73.6% landed (74.9% before), and every corner score improved
     "state_k": -0.15,
+    # pull the expected match total towards the league mean (1.0 = off). Corner
+    # totals barely differ between matches beyond the league level, so the
+    # team-rating totals are slightly over-dispersed
+    "total_shrink": 0.8,
 }
 
 
@@ -364,6 +368,11 @@ class Model:
             # same relative strength, read from shots instead of corners
             ch = mh * (ch / mh) ** (1 - b) * (sh / smh) ** b
             ca = ma * (ca / ma) ** (1 - b) * (sa / sma) ** b
+        ts = p.get("total_shrink", 1.0)
+        if ts != 1.0:
+            m = mh + ma
+            t = m * ((ch + ca) / m) ** ts
+            ch, ca = ch * t / (ch + ca), ca * t / (ch + ca)
         k = p.get("state_k", 0.0)
         if k:
             # game state: move the split towards (k < 0) the side expected to

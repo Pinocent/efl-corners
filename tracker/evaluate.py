@@ -30,10 +30,12 @@ except Exception:                        # very old Python: treat times as UTC
 # Chosen on 2018-19 to 2023-24: at 65% about 12% of matches qualified and the
 # favoured side won more corners 72% of the time; on 2024-25 and 2025-26,
 # which it hadn't seen, 17% qualified and 75% landed.
+# Raised to 0.70 in Nov 2026: on 2024-26, 433 calls instead of 806, landing
+# 76.4% instead of 73.6% (League 2 live calls at 0.65 landed 56% of 36).
 # cards: 0.62 since Oct 2026, when card calls became Championship-only. Over
 # 2024-26 Championship card calls at 0.60 landed 60.5% (model said 64.3%); at
 # 0.62, 65.7% (said 66.0%), about 90 a season
-CALL = {"total": 0.58, "both4": 0.60, "btts": 0.60, "o25": 0.60, "cards": 0.62, "dom": 0.65}
+CALL = {"total": 0.58, "both4": 0.60, "btts": 0.60, "o25": 0.60, "cards": 0.62, "dom": 0.70}
 
 # Calls are only made in markets Sky Bet offers for the division, as listed on
 # oddschecker for the 17 Oct 2026 matches. Cards (total, per team, most cards)
@@ -295,6 +297,24 @@ def cards_result(p):
     return None if None in v else tuple(int(x) for x in v)
 
 
+# When a call is worth backing at Sky Bet's price. A call is made on the
+# statistics alone; whether to bet it depends on the price. Live calls from
+# 28 Aug to 27 Nov 2026 landed about 2.5 points under the chance the model gave
+# them, and Sky Bet's prices were mostly shorter than that chance (average
+# 1.45, so 69% needed to break even against 62.5% landed): £1 on each of the
+# 87 priced calls lost 14.5%. Only the 21 with model chance x price > 1 made
+# money (+14%). So a bet needs the model's chance, shaded down by BET_SHADE
+# (its measured overconfidence), still to beat the price by more than BET_EDGE:
+# at 1.36 that's 76%+, at 1.50 69%+, at 1.73 60%+. On the 87 priced calls this
+# would have backed 13, 9 landed, +£1.99. Revisit once there are ~300 priced calls.
+BET_SHADE = 0.025
+BET_EDGE = 0.0
+
+
+def is_bet(p, dec):
+    return dec is not None and (p - BET_SHADE) * dec - 1 > BET_EDGE
+
+
 def mark(p):
     """Stored calls, each with hit/miss once the result is in, and Sky Bet's price if known."""
     calls = json.loads(p["calls"]) if p.get("calls") else []
@@ -303,7 +323,8 @@ def mark(p):
         v = sb.get(f"{c['market']}|{c['pick']}")
         if v:
             # edge: what the model expects back per 1 staked at that price, less the stake
-            c.update(sb=v["odds"], sb_dec=v["dec"], edge=round(c["p"] * v["dec"] - 1, 3))
+            c.update(sb=v["odds"], sb_dec=v["dec"], edge=round(c["p"] * v["dec"] - 1, 3),
+                     bet=is_bet(c["p"], v["dec"]))
     res = result(p)
     if res:
         kr = cards_result(p) or (None, None)

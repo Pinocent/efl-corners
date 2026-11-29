@@ -669,8 +669,9 @@ function renderLede(){
 function priceLine(c){
   if (!c.sb) return c.x.hc == null && c.market === "Both 4+ corners" ? `<div class="lg">No single Sky Bet price: a bet builder of both sides' corners</div>` : "";
   const implied = 1 / c.sb_dec;
-  return `<div class="lg">Sky Bet ${esc(c.sb)} (${pc(implied)} implied): <b class="${c.edge > 0 ? "good" : "muted"}">${c.edge > 0
-    ? `value: the model says ${pc(c.p)}, so about ${Math.round(c.edge * 100)}p profit per £1 staked, on average`
+  return `<div class="lg">Sky Bet ${esc(c.sb)} (${pc(implied)} implied): <b class="${c.bet ? "good" : "muted"}">${c.bet
+    ? `bet: the model says ${pc(c.p)}, so about ${Math.round(c.edge * 100)}p profit per £1 staked, on average`
+    : c.edge > 0 ? `too thin to bet: the model's ${pc(c.p)} only just beats the price, and its calls have run a little below what it says`
     : `no value, priced shorter than the model's ${pc(c.p)}`}</b></div>`;
 }
 
@@ -689,15 +690,27 @@ function offNote(){
 // 70-75% landed about 71%, and the rest about 64%
 const tierOf = p => p >= 0.75 ? "Banker" : p >= 0.70 ? "Solid" : "Standard";
 const tierChip = c => { const t = tierOf(c.p); return t === "Standard" ? "" : ` <span class="chip ${t === "Banker" ? "cs" : "hi"}">${t}</span>`; };
+// ---- the bet slip. Calls are made on the statistics; a bet also needs Sky Bet's
+// price to be long enough (c.bet, set in tracker/evaluate.py: the model's chance
+// less 2.5 points, its measured overconfidence, must still beat the price). Every extra acca leg adds the
+// bookmaker's margin again: on 28 Aug-27 Nov prices a single lost about 9%, a
+// treble 24%, a 6-fold 42%. So: singles first, a double, and a small fun acca.
 function accaBox(calls){
-  // one leg per match (its strongest call), Solid or better, best first
-  const seen = new Set(), legs = calls.filter(c => c.p >= 0.70)
-    .sort((a,b) => b.p - a.p).filter(c => { const k = key(c.x); if (seen.has(k)) return false; seen.add(k); return true; });
-  if (legs.length < 2) return `<div class="accabox"><b>Recommended accumulator.</b> None this gameweek: fewer than two Solid or Banker legs. Singles on the best calls are the better use.</div>`;
-  const top = legs.slice(0, 4), win = top.reduce((a,c) => a * c.p, 1);
-  const pickRows = top.map(c => li(`${tn(c.x.home,1)} v ${tn(c.x.away,1)}${tierChip(c)}`, pc(c.p), esc(describe(c, c.x).text))).join("");
-  const more = [2,3,4,5,6].filter(k => legs.length >= k && k !== top.length).map(k => `${k}-fold ${pc(legs.slice(0,k).reduce((a,c) => a * c.p, 1))}`).join(" · ");
-  return `<div class="accabox"><b>Recommended accumulator.</b> The ${top.length} strongest legs this gameweek, one per match. Chance every leg lands: <b>${pc(win)}</b>, about 1 in ${Math.round(1/win)}. No accumulator is certain: in past seasons the 4-fold of the strongest legs won about 3 gameweeks in 10, and more legs win less often.<div class="hl"><ul>${pickRows}</ul></div>${more ? `<div class="lg">Other sizes from the same legs: ${more}</div>` : ""}</div>`;
+  const seen = new Set(), legs = calls.filter(c => c.bet)
+    .sort((a,b) => b.edge - a.edge).filter(c => { const k = key(c.x); if (seen.has(k)) return false; seen.add(k); return true; });
+  const priced = calls.filter(c => c.sb_dec).length;
+  const head = `<b>Bet slip.</b> `;
+  if (!legs.length) return `<div class="accabox">${head}${priced
+    ? `No bets this gameweek: none of the ${priced} priced call${priced === 1 ? "" : "s"} is long enough at Sky Bet to beat the model's chance with a margin. The calls still stand as predictions.`
+    : `Waiting for Sky Bet prices (the nightly check adds them). Nothing is a bet until its price is known.`}</div>`;
+  const row = c => li(`${tn(c.x.home,1)} v ${tn(c.x.away,1)}${tierChip(c)}`, esc(c.sb), `${esc(describe(c, c.x).text)} · model ${pc(c.p)}, price says ${pc(1 / c.sb_dec)}`);
+  const fold = xs => ({p: xs.reduce((a,c) => a * c.p, 1), dec: xs.reduce((a,c) => a * c.sb_dec, 1)});
+  const multi = (name, xs) => { const f = fold(xs);
+    return `<div class="lg"><b>${name}</b> (${xs.length} legs, odds about ${f.dec.toFixed(2)}): model chance ${pc(f.p)}, about 1 in ${Math.round(1 / f.p)}. Same-match legs never go together.</div>`; };
+  return `<div class="accabox">${head}${legs.length} call${legs.length === 1 ? "" : "s"} worth backing at Sky Bet's price, best edge first, one per match. <b>Singles</b> on each are the main bet.<div class="hl"><ul>${legs.map(row).join("")}</ul></div>`
+    + (legs.length >= 2 ? multi("Double", legs.slice(0, 2)) : "")
+    + (legs.length >= 3 ? multi("Fun acca, small stake", legs.slice(0, Math.min(4, legs.length))) : "")
+    + `<div class="lg muted">Calls without a price, or priced too short, are left off. More legs never improve the expected return: they only make the payout bigger and rarer.</div></div>`;
 }
 
 // ---- the calls list
@@ -718,7 +731,7 @@ function renderCalls(){
       return `<div class="callrow">
         <span class="m">${tn(c.x.home, 1)} v ${tn(c.x.away, 1)}<div class="lg">${new Date(c.x.date).toLocaleDateString("en-GB",{weekday:"short"})} ${esc(c.x.time||"")} · ${esc(c.x.league)}</div></span>
         <span class="pick">${esc(d.text)}${tierChip(c)}<div class="why">${esc(d.why)}</div>${priceLine(c)}</span>
-        <span class="r big">${pc(c.p)}</span><span class="r fairc">${c.sb ? `${esc(c.sb)}<div class="lg ${c.edge > 0 ? "good" : "muted"}">${c.edge > 0 ? "value" : "short"}</div>` : `<span class="muted">${fair(c.p)}</span><div class="lg">fair</div>`}</span>
+        <span class="r big">${pc(c.p)}</span><span class="r fairc">${c.sb ? `${esc(c.sb)}<div class="lg ${c.bet ? "good" : "muted"}">${c.bet ? "bet" : c.edge > 0 ? "thin" : "short"}</div>` : `<span class="muted">${fair(c.p)}</span><div class="lg">fair</div>`}</span>
         <span class="r">${outcome(c, c.x)}${c.x.hc!=null?`<div class="lg">${esc(callResult(c, c.x))}</div>`:""}</span></div>`; }).join("") + accaBox(calls);
 }
 
@@ -1010,14 +1023,14 @@ function renderTrack(){
       <div class="wklabels">${gw.map(g => `<span>GW${g.r.n}<br>${g.n} call${g.n === 1 ? "" : "s"}</span>`).join("")}</div>`;
     const dom = by["Corner dominance"];
     // settled calls with a Sky Bet price: what £1 on each would have made
-    const priced = cs.filter(c => c.sb_dec), val = priced.filter(c => c.edge > 0);
+    const priced = cs.filter(c => c.sb_dec), val = priced.filter(c => c.bet);
     const ret = xs => xs.reduce((s, c) => s + (c.hit ? c.sb_dec - 1 : -1), 0);
     const money = v => `${v >= 0 ? "+" : "−"}£${Math.abs(v).toFixed(2)}`;
     $("#trCalls").innerHTML = `
       <div class="tiles">
         ${trTile("Calls landed", `${h} of ${n}`, `${pc(h / n)} of the calls that have been played`)}
         ${trTile("The model said", pc(said), "its average chance on those calls")}
-        ${priced.length ? trTile("At Sky Bet prices", money(ret(priced)), `£1 on each of ${priced.length} priced call${priced.length === 1 ? "" : "s"}${val.length ? `; the ${val.length} with value: ${money(ret(val))}` : ""}`) : ""}
+        ${priced.length ? trTile("At Sky Bet prices", money(ret(priced)), `£1 on each of ${priced.length} priced call${priced.length === 1 ? "" : "s"}${val.length ? `; the ${val.length} on the bet slip: ${money(ret(val))}` : ""}`) : ""}
         ${dom ? trTile("Corner dominance", `${dom.h} of ${dom.n}`, `${pc(dom.h / dom.n)} · model said ${pc(dom.p / dom.n)}`) : ""}
         ${by["Cards total"] ? trTile("Card totals", `${by["Cards total"].h} of ${by["Cards total"].n}`, `${pc(by["Cards total"].h / by["Cards total"].n)} · model said ${pc(by["Cards total"].p / by["Cards total"].n)}`) : ""}
         ${trTile("Still to play", pending, "calls waiting on results")}
