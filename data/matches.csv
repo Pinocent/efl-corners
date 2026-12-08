@@ -629,3 +629,18 @@ round,date,time,league,home,away,ref,hg,ag,hc,ac,hxg,axg,hs,as_,hst,ast,hy,ay,hr
 2026-11-29,2026-12-01,19:45,League 2,Northampton,Fleetwood,D Drysdale,0.0,1.0,0.0,11.0,0.18,0.87,5.0,8.0,1.0,2.0,1.0,1.0,0.0,0.0,13.0,19.0,55.0,45.0,7.0,26.0,football-data
 2026-11-29,2026-12-01,19:45,League 2,Oldham,Bristol Rovers,T Reeves,0.0,0.0,6.0,4.0,0.33,0.48,8.0,6.0,0.0,1.0,2.0,3.0,0.0,0.0,15.0,19.0,51.0,49.0,23.0,16.0,football-data
 2026-11-29,2026-12-01,19:45,League 2,York,Shrewsbury,E Duckworth,4.0,1.0,8.0,4.0,2.24,1.06,11.0,11.0,4.0,4.0,0.0,3.0,0.0,0.0,9.0,16.0,59.0,41.0,22.0,15.0,football-data
+2026-12-04,2026-12-04,20:00,Championship,Sheffield Utd,West Ham,S Allison,1.0,1.0,1.0,7.0,1.18,0.58,6.0,16.0,3.0,3.0,2.0,4.0,1.0,0.0,11.0,15.0,,,,,football-data
+2026-12-04,2026-12-05,12:30,Championship,Bolton,Blackburn,J Bell,3.0,1.0,6.0,4.0,1.62,0.62,15.0,7.0,6.0,2.0,2.0,2.0,0.0,0.0,6.0,11.0,,,,,football-data
+2026-12-04,2026-12-05,12:30,Championship,Bristol City,Swansea,S Martin,2.0,4.0,4.0,7.0,1.23,2.18,7.0,17.0,4.0,6.0,4.0,1.0,0.0,0.0,10.0,7.0,,,,,football-data
+2026-12-04,2026-12-05,15:00,Championship,Cardiff,Lincoln,J Busby,3.0,2.0,2.0,9.0,1.65,1.67,13.0,17.0,5.0,4.0,4.0,3.0,0.0,0.0,12.0,12.0,,,,,football-data
+2026-12-04,2026-12-05,15:00,Championship,Charlton,Birmingham,E Duckworth,2.0,1.0,6.0,3.0,1.72,1.5,14.0,20.0,7.0,5.0,3.0,0.0,0.0,0.0,16.0,9.0,,,,,football-data
+2026-12-04,2026-12-05,12:30,Championship,Middlesbrough,Derby,T Robinson,1.0,1.0,4.0,0.0,1.4,0.48,16.0,6.0,3.0,4.0,2.0,2.0,0.0,0.0,14.0,21.0,,,,,football-data
+2026-12-04,2026-12-05,15:00,Championship,Norwich,Wrexham,W Finnie,1.0,1.0,3.0,3.0,1.74,1.14,12.0,3.0,6.0,1.0,1.0,1.0,0.0,0.0,10.0,9.0,,,,,football-data
+2026-12-04,2026-12-05,15:00,Championship,Portsmouth,West Brom,M Salisbury,0.0,2.0,6.0,5.0,0.58,1.76,10.0,10.0,2.0,4.0,5.0,0.0,1.0,0.0,15.0,7.0,,,,,football-data
+2026-12-04,2026-12-05,15:00,Championship,Stoke,QPR,F Hallam,1.0,0.0,4.0,6.0,2.15,1.16,17.0,15.0,5.0,4.0,1.0,2.0,0.0,0.0,15.0,10.0,,,,,football-data
+2026-12-04,2026-12-05,12:30,Championship,Watford,Millwall,R Ricardo,1.0,2.0,5.0,3.0,1.08,2.97,8.0,10.0,1.0,5.0,2.0,1.0,0.0,0.0,10.0,10.0,,,,,football-data
+2026-12-04,2026-12-05,15:00,Championship,Wolves,Southampton,R Jones,4.0,1.0,6.0,6.0,1.39,0.99,19.0,10.0,10.0,1.0,1.0,2.0,0.0,0.0,20.0,11.0,,,,,football-data
+2026-12-04,2026-12-05,15:00,League 1,Peterborough,Oxford Utd,S Oldham,1.0,1.0,2.0,3.0,1.55,0.97,12.0,12.0,3.0,5.0,3.0,2.0,0.0,0.0,12.0,19.0,,,,,football-data
+2026-12-04,2026-12-05,15:00,League 2,Tranmere,Salford,S Stockbridge,2.0,1.0,10.0,6.0,1.31,1.23,17.0,14.0,6.0,3.0,2.0,2.0,0.0,0.0,13.0,8.0,,,,,football-data
+2026-12-04,2026-12-05,15:00,League 2,Walsall,Crawley,T Parsons,0.0,2.0,16.0,8.0,2.4,0.5,30.0,12.0,7.0,3.0,0.0,1.0,0.0,0.0,7.0,8.0,,,,,football-data
+2026-12-04,2026-12-06,12:00,Championship,Burnley,Preston,R Madley,1.0,1.0,5.0,5.0,2.14,1.42,22.0,12.0,6.0,3.0,2.0,5.0,0.0,0.0,6.0,11.0,,,,,football-data
