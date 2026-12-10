@@ -656,3 +656,4 @@ round,date,time,league,home,away,ref,hg,ag,hc,ac,hxg,axg,hs,as_,hst,ast,hy,ay,hr
 2026-12-08,2026-12-09,19:45,Championship,Lincoln,Stoke,M Corlett,2.0,0.0,2.0,9.0,1.15,0.52,15.0,11.0,8.0,3.0,1.0,3.0,0.0,0.0,9.0,14.0,,,,,football-data
 2026-12-08,2026-12-09,19:45,Championship,Preston,Portsmouth,M Donohue,0.0,1.0,8.0,5.0,0.48,1.37,6.0,17.0,1.0,3.0,2.0,3.0,1.0,0.0,12.0,9.0,,,,,football-data
 2026-12-08,2026-12-09,20:00,Championship,Southampton,Burnley,A Kitchen,1.0,1.0,8.0,3.0,2.73,1.32,22.0,15.0,4.0,6.0,3.0,2.0,0.0,0.0,4.0,16.0,,,,,football-data
+2026-12-08,2026-12-10,,League 1,Leicester,Sheffield Wed,B Toner,2.0,0.0,3.0,3.0,,,,,,,0.0,0.0,0.0,0.0,18.0,6.0,61.0,39.0,12.0,19.0,manual
