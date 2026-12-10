@@ -644,3 +644,15 @@ round,date,time,league,home,away,ref,hg,ag,hc,ac,hxg,axg,hs,as_,hst,ast,hy,ay,hr
 2026-12-04,2026-12-05,15:00,League 2,Tranmere,Salford,S Stockbridge,2.0,1.0,10.0,6.0,1.31,1.23,17.0,14.0,6.0,3.0,2.0,2.0,0.0,0.0,13.0,8.0,,,,,football-data
 2026-12-04,2026-12-05,15:00,League 2,Walsall,Crawley,T Parsons,0.0,2.0,16.0,8.0,2.4,0.5,30.0,12.0,7.0,3.0,0.0,1.0,0.0,0.0,7.0,8.0,,,,,football-data
 2026-12-04,2026-12-06,12:00,Championship,Burnley,Preston,R Madley,1.0,1.0,5.0,5.0,2.14,1.42,22.0,12.0,6.0,3.0,2.0,5.0,0.0,0.0,6.0,11.0,,,,,football-data
+2026-12-08,2026-12-08,20:00,Championship,Birmingham,Watford,G Ward,3.0,3.0,0.0,3.0,2.86,1.94,14.0,18.0,5.0,6.0,3.0,3.0,0.0,0.0,11.0,12.0,,,,,football-data
+2026-12-08,2026-12-08,19:45,Championship,Blackburn,Norwich,F Hallam,2.0,2.0,6.0,1.0,1.45,1.09,7.0,9.0,4.0,3.0,3.0,3.0,0.0,0.0,12.0,15.0,,,,,football-data
+2026-12-08,2026-12-08,19:45,Championship,Millwall,Sheffield Utd,D Webb,2.0,2.0,5.0,8.0,0.9,1.05,7.0,16.0,2.0,7.0,4.0,1.0,0.0,0.0,14.0,6.0,,,,,football-data
+2026-12-08,2026-12-08,19:45,Championship,QPR,Wolves,A Herczeg,0.0,1.0,7.0,5.0,1.74,1.17,12.0,12.0,4.0,4.0,0.0,1.0,0.0,0.0,10.0,11.0,,,,,football-data
+2026-12-08,2026-12-08,19:45,Championship,Swansea,Bolton,O Langford,1.0,2.0,14.0,3.0,1.87,1.3,15.0,14.0,2.0,6.0,0.0,3.0,0.0,0.0,6.0,14.0,,,,,football-data
+2026-12-08,2026-12-08,19:45,Championship,West Brom,Cardiff,E Duckworth,1.0,1.0,6.0,9.0,2.07,0.87,18.0,17.0,7.0,2.0,1.0,1.0,0.0,0.0,15.0,14.0,,,,,football-data
+2026-12-08,2026-12-08,20:00,Championship,West Ham,Middlesbrough,T Kirk,0.0,2.0,6.0,2.0,1.31,1.33,18.0,15.0,3.0,8.0,0.0,2.0,0.0,0.0,8.0,10.0,,,,,football-data
+2026-12-08,2026-12-08,19:45,Championship,Wrexham,Charlton,L Smith,2.0,0.0,7.0,3.0,1.06,0.11,12.0,3.0,5.0,1.0,0.0,2.0,0.0,0.0,8.0,9.0,,,,,football-data
+2026-12-08,2026-12-09,19:45,Championship,Derby,Bristol City,A Backhouse,3.0,0.0,8.0,3.0,2.64,1.02,14.0,15.0,7.0,4.0,0.0,1.0,0.0,0.0,5.0,4.0,,,,,football-data
+2026-12-08,2026-12-09,19:45,Championship,Lincoln,Stoke,M Corlett,2.0,0.0,2.0,9.0,1.15,0.52,15.0,11.0,8.0,3.0,1.0,3.0,0.0,0.0,9.0,14.0,,,,,football-data
+2026-12-08,2026-12-09,19:45,Championship,Preston,Portsmouth,M Donohue,0.0,1.0,8.0,5.0,0.48,1.37,6.0,17.0,1.0,3.0,2.0,3.0,1.0,0.0,12.0,9.0,,,,,football-data
+2026-12-08,2026-12-09,20:00,Championship,Southampton,Burnley,A Kitchen,1.0,1.0,8.0,3.0,2.73,1.32,22.0,15.0,4.0,6.0,3.0,2.0,0.0,0.0,4.0,16.0,,,,,football-data
