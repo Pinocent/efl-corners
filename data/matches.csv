@@ -692,3 +692,7 @@ round,date,time,league,home,away,ref,hg,ag,hc,ac,hxg,axg,hs,as_,hst,ast,hy,ay,hr
 2026-12-11,2026-12-12,15:00,League 2,Shrewsbury,Port Vale,A Young,2.0,3.0,3.0,3.0,1.28,1.99,8.0,17.0,5.0,4.0,5.0,1.0,0.0,0.0,11.0,9.0,,,,,football-data
 2026-12-11,2026-12-12,12:30,League 2,Tranmere,York,L Doughty,3.0,1.0,1.0,3.0,1.73,2.29,18.0,15.0,10.0,4.0,2.0,5.0,0.0,0.0,8.0,15.0,,,,,football-data
 2026-12-11,2026-12-13,14:00,Championship,Lincoln,Norwich,L Smith,2.0,2.0,3.0,2.0,0.95,0.95,11.0,13.0,3.0,5.0,1.0,1.0,0.0,0.0,13.0,9.0,,,,,football-data
+2026-12-15,2026-12-15,19:45,League 1,Barnsley,MK Dons,L Doughty,1.0,1.0,7.0,6.0,1.13,0.86,19.0,9.0,2.0,2.0,2.0,2.0,0.0,0.0,9.0,8.0,,,,,football-data
+2026-12-15,2026-12-15,19:45,League 1,Doncaster,Oxford Utd,O Mackey,1.0,0.0,5.0,6.0,1.16,2.06,16.0,16.0,4.0,5.0,4.0,5.0,0.0,0.0,12.0,14.0,,,,,football-data
+2026-12-15,2026-12-15,19:45,League 1,Peterborough,Notts County,A Chilowicz,1.0,4.0,3.0,6.0,0.39,2.22,5.0,16.0,3.0,7.0,1.0,2.0,0.0,0.0,10.0,10.0,,,,,football-data
+2026-12-15,2026-12-15,19:45,League 2,Colchester,Port Vale,M Russell,2.0,1.0,2.0,8.0,1.06,1.81,6.0,15.0,4.0,3.0,0.0,1.0,0.0,0.0,7.0,12.0,,,,,football-data
