@@ -358,7 +358,7 @@ details.dd>summary:hover{border-color:var(--muted)}
 .tl-mb{display:inline-flex;align-items:flex-end;gap:3px;height:26px}
 .tl-mb i{width:8px;background:var(--blue);border-radius:2px 2px 0 0;display:block}
 .tl-det .scroll,.tl-det .sides{max-width:100%;overflow-x:auto}
-.tl-det table{font-size:12px}.tl-det th,.tl-det td{padding:6px 4px!important}.tl-det th{font-size:10px}
+.tl-det table{font-size:12px}.tl-det td b,.tl-det td button{white-space:normal;overflow-wrap:anywhere;text-align:left}.tl-det th,.tl-det td{padding:6px 4px!important}.tl-det th{font-size:10px}
 </style>
 
 <div class="wrap">
@@ -729,7 +729,7 @@ const ukNow = () => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-G
   return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`; };
 const shortL = l => ({"Championship":"Champ","League 1":"L1","League 2":"L2"}[l] || l);
 const dayLbl = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
-const tlUpcoming = () => DATA.fixtures.filter(x => x.model === "v3" && !x.off && x.hc == null && (x.lines || x.picks));
+const tlUpcoming = () => DATA.fixtures.filter(x => x.model === "v3" && !x.off && x.round === S.round);
 const fxKey = x => x.date + "|" + x.home + "|" + x.away;
 function rungs(title, items){
   items = items.filter(i => i[1] != null && !isNaN(i[1]));
@@ -772,16 +772,20 @@ function tlCard(x){
     ${open ? tlDetail(x) : ""}</article>`;
 }
 function renderToday(){
-  const now = ukNow();
+  const now = ukNow(), rd = rounds.find(r => r.id === S.round) || {};
+  const started = x => x.hc != null || (x.date + " " + (x.time || "")) <= now;
   const all = tlUpcoming().sort((a,b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
   const xs = all.filter(x => TL.league === "All" || x.league === TL.league);
   $("#tlSeg").innerHTML = LEAGUES.map(l => `<button data-tl="${l}" aria-pressed="${l === TL.league}">${l === "All" ? "All" : shortL(l)}</button>`).join("");
-  setSum("todaySum", `${xs.length} match${xs.length === 1 ? "" : "es"}`);
-  if (!xs.length){ $("#todayBox").innerHTML = `<div class="accabox">No upcoming matches loaded.</div>`; return; }
+  setSum("todaySum", `${rd.label || ""} · ${xs.length} match${xs.length === 1 ? "" : "es"}`);
+  const nxt = rounds[rounds.findIndex(r => r.id === S.round) + 1];
+  const nxtBtn = nxt && v3.some(x => x.round === nxt.id) ? ` <button class="tl-tog" data-r="${nxt.id}">Go to GW${nxt.n}: ${esc(nxt.label.replace(/^(Weekend|Midweek) · /, ""))}</button>` : "";
+  if (!xs.length){ $("#todayBox").innerHTML = `<div class="accabox">No matches in this gameweek${TL.league === "All" ? "" : " for " + esc(TL.league)}.${nxtBtn}</div>`; return; }
   const groups = []; xs.forEach(x => { const g = groups[groups.length - 1], key = x.date + " " + (x.time || "");
     if (g && g.key === key) g.xs.push(x); else groups.push({key, date: x.date, time: x.time || "", xs: [x]}); });
-  $("#todayBox").innerHTML = groups.map(g => g.key <= now
-    ? `<div class="tl-done"><s>${esc(g.time)} · ${g.xs.length} match${g.xs.length === 1 ? "" : "es"} · started</s></div>`
+  const done = xs.every(started);
+  $("#todayBox").innerHTML = (done ? `<div class="accabox">Every match in this gameweek has started or finished.${nxtBtn}</div>` : "") + groups.map(g => g.xs.every(started)
+    ? `<div class="tl-done"><s>${esc(dayLbl(g.date))} ${esc(g.time)} · ${g.xs.length} match${g.xs.length === 1 ? "" : "es"} · started</s></div>`
     : `<div class="tl-g"><div class="tl-gh">${esc(dayLbl(g.date))} · ${esc(g.time)}</div>${g.xs.map(tlCard).join("")}</div>`).join("");
 }
 document.addEventListener("click", e => {
@@ -1074,7 +1078,7 @@ function hcapTable(x){
   const fav = h => h.fav === "h" ? x.home : x.away, dog = h => h.fav === "h" ? x.away : x.home;
   const body = x.hcap.map(h => { const dg = h.lose + h.tie;
     return `<tr><td class="l"><b>${tn(fav(h), 1)} −${h.line}</b></td><td>${pc(h.win)}</td><td>${pc(h.tie)}</td><td class="l"><b>${tn(dog(h), 1)} +${h.line}</b><div>${pc(h.lose)}<div class="lg">${pc(dg)} incl. tie</div></div></td></tr>`; }).join("");
-  return `<div class="sides"><div class="eyebrow">Corner handicap (Sky Bet line)</div><table style="width:100%;table-layout:fixed"><thead><tr><th class="l">Favourite</th><th>Wins</th><th>Tie</th><th class="l">Other side</th></tr></thead><tbody>${body}</tbody></table>
+  return `<div class="sides"><div class="eyebrow">Corner handicap (Sky Bet line)</div><table style="width:100%;table-layout:fixed"><colgroup><col style="width:31%"><col style="width:15%"><col style="width:13%"><col style="width:41%"></colgroup><thead><tr><th class="l">Favourite</th><th>Wins</th><th>Tie</th><th class="l">Other side</th></tr></thead><tbody>${body}</tbody></table>
     <div class="key">Sky Bet sets its own whole-number line (usually about 3 or 4); the model can't see it. Find Sky Bet's line, then read the row. On a tie the stake is returned on a whole-number line at most books, so the "wins" figure is the one to compare.</div></div>`;
 }
 function ladders(x){
