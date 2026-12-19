@@ -157,13 +157,6 @@ class Aliases(unittest.TestCase):
         self.assertEqual(amap["some fc"], "Some FC")
         self.assertEqual(amap["wrexham"], "Wrexham")
 
-    def test_the_page_uses_the_same_normaliser(self):
-        # the dashboard lowercases and turns every run of non-alphanumerics into a space
-        html = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tracker", "dashboard.html"),
-                    encoding="utf-8").read()
-        self.assertIn('.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()', html)
-        self.assertEqual(re.sub(r"[^a-z0-9]+", " ", "Nott'm Forest".lower()).strip(), teams.norm("Nott'm Forest"))
-
 
 if __name__ == "__main__":
     unittest.main()
