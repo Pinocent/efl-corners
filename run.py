@@ -24,7 +24,7 @@ from tracker.cards import CardModel, cards_of
 from tracker.flags import fixture_flags
 from tracker.legacy import independent_markets
 from tracker.model import PARAMS, Model, learn_movers
-from tracker import review
+from tracker import review, why
 from tracker.rounds import detect_rounds
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -314,6 +314,24 @@ def strip_odds(o):
     return o
 
 
+def build_today(fixtures, now, span=3):
+    """Flattened fixture picks: unstarted matches on the earliest date with any, plus `span` days."""
+    live = [x for x in fixtures if x.get("picks") and not ev.started(x, now)]
+    if not live:
+        return []
+    first = min(date.fromisoformat(x["date"]) for x in live)
+    out = []
+    for x in live:
+        d = date.fromisoformat(x["date"])
+        if d > first + timedelta(days=span):
+            continue
+        for p in x["picks"]:
+            out.append({"date": x["date"], "time": x.get("time", ""), "league": x["league"],
+                        "home": x["home"], "away": x["away"], **p, "label": f"{d:%a} {d.day} {d:%b}"})
+    out.sort(key=lambda b: (-b["p"], b["home"], b["pick"]))
+    return strip_odds(out)
+
+
 def describe_acca(a, label):
     if not a:
         return f"    {label}: not enough qualifying legs"
@@ -537,7 +555,9 @@ def main():
             x["j"] = checker.joint_list(x["eh"], x["ea"], j)
             if ev.offered(x["league"], "handicap_fixed"):
                 x["hcap"] = checker.hcap_table(x["eh"], x["ea"], j)
-    today_bets, today_acca = map(strip_odds, accas.today_bets(fixtures, now, checker.joint))
+            x["picks"] = why.make_picks(x, x["lines"], results, ev.offered)
+            x["form"] = why.form(results, x["league"], x["home"], x["away"])
+    today_bets = build_today(fixtures, now)
     # warnings about each side's recent matches, as they stood before kick-off
     cache = {}
     for x in fixtures:
@@ -576,7 +596,7 @@ def main():
                  "checker": {"bars": accas.BANKER_BAR, "cap": accas.BANKER_CAP, "default": checker.DEFAULT_BAR}},
         "rounds": rinfo, "fixtures": fixtures, "reviews": reviews, "skill": skill,
         "rates": rates_now, "teams": team_table(results, model),
-        "accas": accas_out, "today_bets": today_bets, "today_acca": today_acca,
+        "accas": accas_out, "today_bets": today_bets,
         "aliases": teams.alias_map({x["home"] for x in fixtures} | {x["away"] for x in fixtures}),
         "matches": match_rows(results), "last_season": season_summary(last),
         "referees": ref_rows,

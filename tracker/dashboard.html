@@ -324,6 +324,41 @@ details.dd>summary:hover{border-color:var(--muted)}
 .refhead{display:flex;flex-direction:column;gap:4px}
 .refhead h3{font-size:34px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* kick-off timeline */
+#tlSeg{align-self:flex-start;max-width:100%}
+.tl-gh{font-family:var(--display);font-size:20px;font-weight:600;padding:6px 0 2px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.tl-g{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.tl-done{color:var(--muted);font-size:13px;padding:4px 0}
+.tl-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.tl-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tl-h h3{font-size:19px;overflow-wrap:anywhere}
+.tl-bar{position:relative;height:10px;border-radius:99px;background:var(--blue);overflow:hidden}
+.tl-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent)}
+.tl-bar b{position:absolute;left:50%;top:0;bottom:0;width:0}
+.tl-bn{display:flex;justify-content:space-between;font-weight:600;font-size:14px}
+.tl-picks{display:flex;flex-wrap:wrap;gap:6px}
+.tl-pick{border:1px solid var(--line);background:var(--sunk);border-radius:99px;padding:6px 12px;font-size:13.5px;font-weight:600;cursor:pointer;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.tl-pick.b-hic{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.tl-pick.b-midc{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.tl-pick.b-loc{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.tl-why{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.tl-why b{color:var(--ink)}
+.tl-tog{align-self:flex-start;border:0;background:none;color:var(--accent);font-size:13px;font-weight:600;padding:6px 0;cursor:pointer}
+.tl-det{display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);padding-top:10px;min-width:0}
+.tl-lad{display:flex;flex-direction:column;gap:4px;min-width:0}
+.tl-r{display:grid;grid-template-columns:minmax(64px,34%) 1fr 44px;gap:8px;align-items:center;font-size:13px}
+.tl-rl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-rb{height:8px;background:var(--sunk);border-radius:99px;overflow:hidden}
+.tl-rb i{display:block;height:100%;border-radius:99px}
+.tl-rp{text-align:right;font-weight:600}
+.b-hi{background:var(--good)}.b-mid{background:var(--accent)}.b-lo{background:var(--warn)}
+.b-hit{color:var(--good)}.b-midt{color:var(--accent)}.b-lot{color:var(--warn)}
+.tl-fm{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 10px;font-size:13px}
+.tl-mb{display:inline-flex;align-items:flex-end;gap:3px;height:26px}
+.tl-mb i{width:8px;background:var(--blue);border-radius:2px 2px 0 0;display:block}
+.tl-det .scroll,.tl-det .sides{max-width:100%;overflow-x:auto}
+.tl-det table{font-size:12px}.tl-det th,.tl-det td{padding:6px 4px!important}.tl-det th{font-size:10px}
 </style>
 
 <div class="wrap">
@@ -350,9 +385,9 @@ details.dd>summary:hover{border-color:var(--muted)}
     </div>
 
     <details class="dd" id="todaySec" open>
-      <summary><span class="dd-t"><span class="tag call">Today</span><h2>Today's bets</h2></span><span class="dd-s" id="todaySum"></span></summary>
+      <summary><span class="dd-t"><span class="tag call">Next</span><h2>Matches by kick-off</h2></span><span class="dd-s" id="todaySum"></span></summary>
       <div class="dd-b">
-        <p class="dd-i" id="todayUpd"></p>
+        <div class="seg" id="tlSeg" role="group" aria-label="League filter"></div>
         <div id="todayBox"></div>
       </div>
     </details>
@@ -687,22 +722,73 @@ function renderLede(){
   setSum("fxSum", `${xs.length} match${xs.length === 1 ? "" : "es"}${played.length ? ` · ${played.length} played` : ""}`);
 }
 
-// ---- Today's bets (DATA.today_bets / today_acca, built in run.py). Model chances only; you judge the price on Sky Bet.
-function todayAcca(a){
-  if (!a || !(a.legs || []).length) return `<div class="accabox">No acca today: not enough strong, separate matches.</div>`;
-  return `<div class="stat banker"><div><span class="tag call">Acca</span></div>
-    <div class="fig">${pcs(a.p)}</div>
-    <div class="odds">Chance all ${a.legs.length} legs land (model).</div>
-    <ul class="legs">${a.legs.map(l => `<li><span>${esc(l.home)} v ${esc(l.away)}<div class="lg">${esc(l.pick)} · ${esc(l.time || "")} ${esc(l.league || "")}</div></span><span><span class="chip wait">${pc(l.p)}</span></span></li>`).join("")}</ul></div>`;
+// ---- Kick-off timeline: next fixtures by day and kick-off, with picks, why, and ladders. Model chances only.
+const TL = { league: store.get("tl") || "All", open: new Set(), why: new Set() };
+const band = p => p >= .85 ? "hi" : p >= .70 ? "mid" : "lo";
+const ukNow = () => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`; };
+const shortL = l => ({"Championship":"Champ","League 1":"L1","League 2":"L2"}[l] || l);
+const dayLbl = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const tlUpcoming = () => DATA.fixtures.filter(x => x.model === "v3" && !x.off && x.hc == null && (x.lines || x.picks));
+const fxKey = x => x.date + "|" + x.home + "|" + x.away;
+function rungs(title, items){
+  items = items.filter(i => i[1] != null && !isNaN(i[1]));
+  if (!items.length) return "";
+  return `<div class="tl-lad"><div class="eyebrow">${title}</div>${items.map(([l,p]) => `<div class="tl-r"><span class="tl-rl">${esc(l)}</span><span class="tl-rb"><i class="b-${band(p)}" style="width:${Math.max(2,Math.round(p*100))}%"></i></span><span class="tl-rp b-${band(p)}t">${pc(p)}</span></div>`).join("")}</div>`;
+}
+function formStrip(f){
+  if (!f) return "";
+  const one = (name, t) => { if (!t) return "";
+    const last = t.last || [], mx = Math.max(8, ...last);
+    return `<div class="tl-fm"><b>${esc(name)}</b><span class="tl-mb">${last.map(n => `<i style="height:${Math.max(3,Math.round(n/mx*26))}px" title="${n}"></i>`).join("")}</span><span class="small muted">for ${f1(t.cf)} · against ${f1(t.ca)} · ${t.n} matches</span></div>`; };
+  return `<div class="tl-lad"><div class="eyebrow">Form: last 6 corners won</div>${one("Home", f.h)}${one("Away", f.a)}</div>`;
+}
+function tlDetail(x){
+  const L = x.lines || {}, l2 = x.league === "League 2", ns = [3,4,5,6,7,8];
+  const tot = (a, b) => [7.5,8.5,9.5,10.5,11.5,12.5].filter(l => l >= a && l <= b).map(l => [`Over ${l}`, L["o" + l]]);
+  const und = l2 ? [] : [10.5,11.5,12.5,13.5].map(l => [`Under ${l}`, L["o" + l] == null ? null : 1 - L["o" + l]]);
+  return `<div class="tl-det">
+    ${l2 ? "" : rungs(`${esc(x.home)} corners`, ns.map(n => [n + "+", L["h" + n + "+"]]))}
+    ${l2 ? "" : rungs(`${esc(x.away)} corners`, ns.map(n => [n + "+", L["a" + n + "+"]]))}
+    ${rungs("Total corners over", tot(7.5, 12.5))}
+    ${rungs("Total corners under", und)}
+    ${rungs("Most corners", [[x.home, L.hm], ["Draw", L.draw], [x.away, L.am]])}
+    ${l2 ? "" : hcapTable(x)}
+    ${formStrip(x.form)}</div>`;
+}
+function tlCard(x){
+  const k = fxKey(x), open = TL.open.has(k), tot = (+x.eh || 0) + (+x.ea || 0) || 1, hp = Math.round((+x.eh || 0) / tot * 100);
+  const picks = x.picks || [];
+  const chips = picks.map((c, i) => { const id = k + "#" + i;
+    return `<button class="tl-pick b-${band(c.p)}c" data-why="${esc(id)}" aria-pressed="${TL.why.has(id) || i === 0}" title="${esc(c.market || "")}">${esc(c.pick)} · ${pc(c.p)}</button>`; }).join("");
+  const whys = picks.map((c, i) => { const id = k + "#" + i;
+    return (TL.why.has(id) || i === 0) && c.why ? `<p class="tl-why"><b>Why ${esc(c.pick)}:</b> ${esc(c.why)}</p>` : ""; }).join("");
+  return `<article class="tl-card${open ? " open" : ""}" data-k="${esc(k)}">
+    <div class="tl-h"><h3>${tn(x.home, 1)} v ${tn(x.away, 1)}</h3><span class="small muted">${esc(x.time || "")} · ${esc(shortL(x.league))}</span></div>
+    <div class="tl-bar" role="img" aria-label="Expected corners ${f1(x.eh)} to ${f1(x.ea)}"><i style="width:${hp}%"></i><b></b></div>
+    <div class="tl-bn"><span>${f1(x.eh)}</span><span class="small muted">expected corners</span><span>${f1(x.ea)}</span></div>
+    ${picks.length ? `<div class="tl-picks">${chips}</div>${whys}` : ""}
+    <button class="tl-tog" data-tog="${esc(k)}" aria-expanded="${open}">${open ? "Hide" : "Show"} chances</button>
+    ${open ? tlDetail(x) : ""}</article>`;
 }
 function renderToday(){
-  const bets = DATA.today_bets || [], acca = DATA.today_acca || null;
-  $("#todayUpd").innerHTML = `<b>${$("#updated").textContent || ""}</b>.`;
-  setSum("todaySum", bets.length ? `${bets.length} bet${bets.length === 1 ? "" : "s"}${acca && acca.legs ? ` · acca ${pcs(acca.p)}` : ""}` : "none");
-  if (!bets.length && !(acca && acca.legs)){ $("#todayBox").innerHTML = `<div class="accabox">No bets today: nothing reached the chance bar, or no matches are due.</div>`; return; }
-  const rows = bets.map(b => `<tr><td class="l">${esc(b.time || "")}</td><td class="l">${esc(b.league || "")}</td><td class="l">${tn(b.home, 1)} v ${tn(b.away, 1)}</td><td class="l"><b>${esc(b.pick)}</b><div class="lg">${esc(b.market || "")}</div></td><td class="num">${pc(b.p)}</td></tr>`).join("");
-  $("#todayBox").innerHTML = todayAcca(acca) + (bets.length ? `<div class="tablebox" style="margin-top:12px"><table><thead><tr><th class="l">KO</th><th class="l">League</th><th class="l">Match</th><th class="l">Bet</th><th>Chance</th></tr></thead><tbody>${rows}</tbody></table></div>` : "");
+  const now = ukNow();
+  const all = tlUpcoming().sort((a,b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
+  const xs = all.filter(x => TL.league === "All" || x.league === TL.league);
+  $("#tlSeg").innerHTML = LEAGUES.map(l => `<button data-tl="${l}" aria-pressed="${l === TL.league}">${l === "All" ? "All" : shortL(l)}</button>`).join("");
+  setSum("todaySum", `${xs.length} match${xs.length === 1 ? "" : "es"}`);
+  if (!xs.length){ $("#todayBox").innerHTML = `<div class="accabox">No upcoming matches loaded.</div>`; return; }
+  const groups = []; xs.forEach(x => { const g = groups[groups.length - 1], key = x.date + " " + (x.time || "");
+    if (g && g.key === key) g.xs.push(x); else groups.push({key, date: x.date, time: x.time || "", xs: [x]}); });
+  $("#todayBox").innerHTML = groups.map(g => g.key <= now
+    ? `<div class="tl-done"><s>${esc(g.time)} · ${g.xs.length} match${g.xs.length === 1 ? "" : "es"} · started</s></div>`
+    : `<div class="tl-g"><div class="tl-gh">${esc(dayLbl(g.date))} · ${esc(g.time)}</div>${g.xs.map(tlCard).join("")}</div>`).join("");
 }
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-tl]"); if (t){ TL.league = t.dataset.tl; store.set("tl", TL.league); renderToday(); return; }
+  const w = e.target.closest("[data-why]"); if (w){ const id = w.dataset.why; TL.why.has(id) ? TL.why.delete(id) : TL.why.add(id); renderToday(); return; }
+  const g = e.target.closest("[data-tog]"); if (g){ const k = g.dataset.tog; TL.open.has(k) ? TL.open.delete(k) : TL.open.add(k); renderToday(); }
+});
 
 function offNote(){
   const off = OFF.filter(x => x.round === S.round && inLeague(x))
@@ -986,9 +1072,9 @@ const rhead = t => `<div class="rung hdr"><span>${t}</span><span></span><span cl
 function hcapTable(x){
   if (x.league === "League 2" || !(x.hcap || []).length) return "";
   const fav = h => h.fav === "h" ? x.home : x.away, dog = h => h.fav === "h" ? x.away : x.home;
-  const body = x.hcap.map(h => { const dw = h.lose, dg = h.lose + h.tie;
-    return `<tr><td class="l"><b>${tn(fav(h), 1)} −${h.line}</b></td><td>${pc(h.win)}</td><td>${pc(h.tie)}</td><td class="l"><b>${tn(dog(h), 1)} +${h.line}</b></td><td>${pc(dw)}</td><td>${pc(dg)}<div class="lg">incl. tie</div></td></tr>`; }).join("");
-  return `<div class="sides"><div class="eyebrow">Corner handicap (Sky Bet line)</div><div class="scroll"><table><thead><tr><th class="l">Favourite</th><th>Wins</th><th>Tie</th><th class="l">Other side</th><th>Wins</th><th>Wins or ties</th></tr></thead><tbody>${body}</tbody></table></div>
+  const body = x.hcap.map(h => { const dg = h.lose + h.tie;
+    return `<tr><td class="l"><b>${tn(fav(h), 1)} −${h.line}</b></td><td>${pc(h.win)}</td><td>${pc(h.tie)}</td><td class="l"><b>${tn(dog(h), 1)} +${h.line}</b><div>${pc(h.lose)}<div class="lg">${pc(dg)} incl. tie</div></div></td></tr>`; }).join("");
+  return `<div class="sides"><div class="eyebrow">Corner handicap (Sky Bet line)</div><table style="width:100%;table-layout:fixed"><thead><tr><th class="l">Favourite</th><th>Wins</th><th>Tie</th><th class="l">Other side</th></tr></thead><tbody>${body}</tbody></table>
     <div class="key">Sky Bet sets its own whole-number line (usually about 3 or 4); the model can't see it. Find Sky Bet's line, then read the row. On a tie the stake is returned on a whole-number line at most books, so the "wins" figure is the one to compare.</div></div>`;
 }
 function ladders(x){
