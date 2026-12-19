@@ -2,13 +2,13 @@ name: Update corners board
 
 on:
   schedule:
-    # Every three hours, at 17 past (00:17, 03:17 ... 21:17 UTC). This is the
+    # Every two hours, at 20 past (UTC), covering UK kick-off and full-time hours. This is the
     # backstop, not the main trigger: GitHub starts scheduled runs when it has
     # capacity, and here they have started 4-8 hours late or not at all (the
     # odd minute avoids the top-of-the-hour queue, which makes it worse). The
     # dependable refresh is the Mac's nightly sync at 22:30, which pushes
     # last_sync.txt and rebuilds the board within minutes.
-    - cron: "17 */3 * * *"
+    - cron: "20 */2 * * *"
   workflow_dispatch: {}        # "Run workflow" button on GitHub
   push:
     branches: [main]       # a review branch never rebuilds or commits the board
@@ -42,13 +42,16 @@ jobs:
         # the self-review can change predictions on its own, so its tests must
         # pass before anything is built or published
         run: python -m unittest discover tests
+      - name: Collect finished results from ESPN
+        # no LLM: reads ESPN's public feed, appends to manual_results.csv
+        run: python espn_results.py
       - name: Build predictions and dashboard
         run: python run.py
       - name: Save results
         run: |
           git config user.name "corners-bot"
           git config user.email "corners-bot@users.noreply.github.com"
-          git add data docs $(ls schedule_*.csv efl_referees.csv 2>/dev/null)
+          git add data docs manual_results.csv $(ls schedule_*.csv efl_referees.csv 2>/dev/null)
           git diff --cached --quiet && exit 0
           git commit -m "Update $(date -u +%Y-%m-%d)"
           # someone may have pushed (e.g. Flashscore results) while this ran

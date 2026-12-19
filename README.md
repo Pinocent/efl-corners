@@ -3,6 +3,25 @@
 Predicts corners, corner handicaps and goals for the Championship, League 1
 and League 2, logs every prediction, and marks it against the result.
 
+## December 2026 rebuild: what changed
+
+- **Results with no Claude credits.** `espn_results.py` runs inside the GitHub
+  job (every 2 hours) and takes finished matches from ESPN's free feed into
+  `manual_results.csv`; the official feed replaces corners, goals and cards a
+  day or two later. The Mac's nightly Claude task is switched off and nothing
+  needs approving: the job commits and publishes by itself.
+- **Market rules (user-confirmed), one place:** `MARKETS` / `offered()` in
+  `tracker/evaluate.py`. League 2: no corner handicaps, no corner unders, no
+  team corners. Championship and League 1: Sky Bet sets its own whole-number
+  corner handicap (usually around 3 or 4), so the board never suggests a line;
+  each match shows the chance at lines 1-5 (win / tie / lose) instead. Cards:
+  Championship only. Acca legs never use handicaps.
+- **Today's bets** at the top of the Gameweek page: the next matchday's bets
+  (team N+ corners, most corners, totals) with the model's chance and the
+  minimum odds worth taking, plus a 4-leg acca when four legs reach 85%.
+- Sky Bet prices are no longer collected (Oddschecker blocks scripts).
+  Sections below about the nightly task and price checks are history.
+
 ## Run it
 
 - **On the Mac:** double-click `Update Dashboard.command`. It opens `docs/index.html`.

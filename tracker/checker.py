@@ -61,6 +61,24 @@ def line_table(eh, ea, j=None):
     return t
 
 
+def hcap_table(eh, ea, j=None):
+    """
+    For whole handicap lines 1..5 (Sky Bet's own line is unknown to us, so every
+    plausible one is shown, display only): the favourite's chance of winning the
+    corner count by more than L (win), exactly L (tie, a push) or fewer (lose).
+    """
+    j = j or joint(eh, ea)
+    fav = "h" if eh >= ea else "a"
+    out = []
+    for L in range(1, 6):
+        d = [((h - a) if fav == "h" else (a - h), p) for (h, a), p in j.items()]
+        out.append({"line": L, "fav": fav,
+                    "win": round(sum(p for x, p in d if x > L), 3),
+                    "tie": round(sum(p for x, p in d if x == L), 3),
+                    "lose": round(sum(p for x, p in d if x < L), 3)})
+    return out
+
+
 def joint_list(eh, ea, j=None, floor=J_FLOOR):
     """The joint as [[home, away, p], ...] for cells of at least `floor`, renormalised."""
     j = j or joint(eh, ea)
@@ -89,7 +107,7 @@ def prob(table, key):
 def safer(key):
     """The next safer line on the same match, or None at the edge of what's priced."""
     if key in ("hm", "am"):
-        return key[0] + "+0.5"
+        return None                   # accas.step_down moves most-corners to the side's N+ where allowed
     if key == "draw":
         return None
     if key[:2] in ("hu", "au"):
@@ -107,10 +125,7 @@ def safer(key):
     if key[0] in "ha" and key.endswith("+") and key[1].isdigit():
         n = int(key[1:-1]) - 1
         return f"{key[0]}{n}+" if n >= TEAM_N[0] else None
-    if key[0] in "ha" and key[1] in "+-":
-        L = float(key[1:]) + 1
-        return _hkey(key[0], L) if L <= HCAPS[-1] else None
-    return None
+    return None                       # handicap lines (h+1.5...) are never stepped to: Sky Bet's line is its own
 
 
 def favourite(fixture):

@@ -94,9 +94,9 @@ class Safer(unittest.TestCase):
                 self.assertGreaterEqual(checker.prob(t, s) + 1e-9, checker.prob(t, k), (eh, ea, k, s))
 
     def test_directions_and_edges(self):
-        self.assertEqual(checker.safer("h+1.5"), "h+2.5")
-        self.assertEqual(checker.safer("a-1.5"), "a-0.5")
-        self.assertEqual(checker.safer("h+3.5"), None)
+        self.assertEqual(checker.safer("h+1.5"), None)      # handicap lines are never stepped to
+        self.assertEqual(checker.safer("a-1.5"), None)
+        self.assertEqual(checker.safer("hm"), None)
         self.assertEqual(checker.safer("a5+"), "a4+")
         self.assertEqual(checker.safer("h3+"), None)
         self.assertEqual(checker.safer("o10.5"), "o9.5")

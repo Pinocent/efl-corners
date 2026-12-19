@@ -22,7 +22,7 @@ from tracker.model import PARAMS, Model, _gd_records  # noqa: E402
 
 def row(home, bank=None, calls=None, league="Championship", **kw):
     return dict({"home": home, "away": home + " Away", "league": league, "date": "2026-12-05", "time": "15:00",
-                 "bank": [dict(market=accas.MARKET, pick="Home +2.5", p=p, kind="fav+2.5") for p in (bank or [])],
+                 "bank": [dict(market=accas.MARKET, pick="Home 4+", p=p, kind="fav4+") for p in (bank or [])],
                  "calls": calls or []}, **kw)
 
 
@@ -60,9 +60,29 @@ class BankerLegs(unittest.TestCase):
         high = {k: 0.999 for k in accas.BANKER_BAR}
         self.assertIsNone(accas.banker_leg(7, 4, bars=high))
 
-    def test_only_the_leg_types_listed(self):
-        self.assertEqual(set(accas.BANKER_BAR), {"fav+1.5", "fav+2.5", "fav+0.5", "fav4+", "away3+",
-                                                 "under13.5", "under12.5", "over7.5"})
+    def test_no_handicap_legs_and_league_rules(self):
+        chances = accas._leg_chances(7, 4)
+        self.assertEqual(set(chances), {"fav4+", "away3+", "under13.5", "under12.5", "over7.5"})
+        for eh, ea in ((7, 4), (4, 7), (6, 5), (8, 3)):
+            for lg in ("Championship", "League 1", "League 2"):
+                leg = accas.banker_leg(eh, ea, league=lg)
+                if leg:
+                    self.assertFalse(accas._is_handicap(leg))
+                    if lg == "League 2":
+                        self.assertEqual(leg["kind"], "over7.5")
+        # old stored handicap legs are ignored when the acca is built
+        old = dict(market=accas.MARKET, pick="Home +2.5", p=0.95, kind="fav+2.5")
+        self.assertEqual(accas.pick_banker([row("A", league="Championship", bank=[], **{}) | {"bank": [old]}], 1), [])
+        self.assertFalse(accas.leg_allowed(dict(pick="Under 12.5", kind="under12.5"), "League 2"))
+        self.assertFalse(accas.leg_allowed(dict(pick="Home 4+", kind="fav4+"), "League 2"))
+        self.assertTrue(accas.leg_allowed(dict(pick="Home 4+", kind="fav4+"), "League 1"))
+
+    def test_most_corners_steps_to_team_corners_not_handicap(self):
+        call = {"market": "Corner dominance", "pick": "Home", "p": 0.72}
+        key, p, pick = accas.step_down(call, 6.5, 3.5, 0.9, "Championship")
+        self.assertRegex(key, r"^h\d\+$")
+        self.assertNotIn("+0.5", pick)
+        self.assertEqual(accas.step_down(call, 6.5, 3.5, 0.9, "League 2"), ("hm", 0.72, "Home most"))
 
     def test_marking(self):
         self.assertTrue(accas.landed("Home +2.5", 3, 5))     # level on -2: handicap holds
@@ -193,10 +213,12 @@ class LongShot(unittest.TestCase):
         rows = slate(30)
         legs = accas.pick_long(rows)
         self.assertEqual(accas.LONG_LEGS, 12)
-        self.assertEqual(len(legs), 12)
-        self.assertEqual(len({(l["home"], l["away"]) for l in legs}), 12)
+        self.assertTrue(12 <= len(legs) <= accas.LONG_MAX)     # longer when extra legs are very sure
+        self.assertEqual(len({(l["home"], l["away"]) for l in legs}), len(legs))
         by_match = {(r["home"], r["away"]): r for r in rows}
         fam = {"Corners total": ("Over", "Under"), "Corner dominance": ("Home", "Away"), "Both 4+ corners": ("Both",)}
+        for l in legs:
+            self.assertNotRegex(l["pick"], r"[+-]\d\.5")      # never a handicap line
         for l in legs:
             self.assertEqual(l["market"], accas.LONG_MARKET)
             self.assertGreaterEqual(l["p"], accas.LONG_STEP)
@@ -208,13 +230,13 @@ class LongShot(unittest.TestCase):
     def test_calls_come_first_then_leanings_top_up(self):
         rows = with_calls(slate(30), 5)
         legs = accas.pick_long(rows)
-        self.assertEqual(len(legs), 12)
+        self.assertGreaterEqual(len(legs), 12)
         calls = [l for l in legs if "call" in l]
         leans = [l for l in legs if "lean" in l]
         self.assertEqual(len(calls), 5)
-        self.assertEqual(len(leans), 7)
+        self.assertEqual(len(leans), len(legs) - 5)
         self.assertTrue(all(l["home"] in {f"H{i}" for i in range(5)} for l in calls))
-        self.assertEqual(len({(l["home"], l["away"]) for l in legs}), 12)
+        self.assertEqual(len({(l["home"], l["away"]) for l in legs}), len(legs))
         self.assertTrue(all(l["p"] >= accas.LONG_STEP for l in legs))
 
     def test_twelve_calls_means_no_top_up(self):
@@ -266,7 +288,7 @@ class StepDownAndMarking(unittest.TestCase):
         eh, ea = 6.5, 3.5
         call = {"market": "Corner dominance", "pick": "Home", "p": 0.72}
         key, p, pick = accas.step_down(call, eh, ea, 0.97)
-        self.assertEqual(key[0], "h")
+        self.assertRegex(key, r"^h\d\+$")
         self.assertGreater(p, 0.72)
         self.assertEqual(pick, "Home " + key[1:])
         self.assertEqual(accas.step_down(call, eh, ea, 0.5), ("hm", 0.72, "Home most"))     # already sure enough: kept
@@ -286,7 +308,7 @@ class StepDownAndMarking(unittest.TestCase):
     def test_only_corner_markets(self):
         rows = slate(30, bank=[])
         for i, r in enumerate(rows[:9]):
-            r["bank"] = [dict(market=accas.MARKET, pick="Home +2.5", p=0.95 - 0.01 * i, kind="fav+2.5")]
+            r["bank"] = [dict(market=accas.MARKET, pick="Home 4+", p=0.95 - 0.01 * i, kind="fav4+")]
         w = accas.build(rows)
         for key in ("banker", "medium", "long"):
             for l in w[key]["legs"]:
@@ -386,6 +408,26 @@ class GoalDifferenceForm(unittest.TestCase):
         m.gd = {"A": [(date(2026, 12, 1), 2)], "B": [(date(2026, 9, 2), 2)]}   # 90 days: half weight
         self.assertAlmostEqual(m.gd_form("A"), 2 / 9)
         self.assertAlmostEqual(m.gd_form("B"), (2 * 0.5 ** (90 / 90)) / (0.5 + 8), places=2)
+
+
+class TodayWindow(unittest.TestCase):
+    def fx(self, d, home, lg="League 1"):
+        return {"model": "v3", "date": d, "time": "15:00", "league": lg, "home": home, "away": home + " Away",
+                "eh": 7.0, "ea": 4.0, "hc": None}
+
+    def test_window_is_earliest_unstarted_date_plus_three_days(self):
+        from datetime import datetime
+        now = datetime(2026, 12, 19, 18, 0, tzinfo=ev.UK) if ev.UK else datetime(2026, 12, 19, 18, 0)
+        fixtures = [self.fx("2026-12-19", "Started"), self.fx("2026-12-20", "Sun"), self.fx("2026-12-26", "Boxing")]
+        bets, _ = accas.today_bets(fixtures, now, lambda eh, ea: accas.markets.corner_joint(
+            eh, ea, PARAMS["total_size"], PARAMS["split_kappa"]))
+        homes = {b["home"] for b in bets}
+        self.assertEqual(homes, {"Sun"})
+        self.assertTrue(all(b["label"] == "Sun 20 Dec" for b in bets))
+        later = datetime(2026, 12, 21, 9, 0, tzinfo=ev.UK) if ev.UK else datetime(2026, 12, 21, 9, 0)
+        bets, _ = accas.today_bets(fixtures, later, lambda eh, ea: accas.markets.corner_joint(
+            eh, ea, PARAMS["total_size"], PARAMS["split_kappa"]))
+        self.assertEqual({b["home"] for b in bets}, {"Boxing"})
 
 
 if __name__ == "__main__":

@@ -40,22 +40,42 @@ except Exception:                        # very old Python: treat times as UTC
 # 0.62, 65.7% (said 66.0%), about 90 a season
 CALL = {"total": 0.58, "both4": 0.60, "btts": 0.60, "o25": 0.60, "cards": 0.62, "dom": 0.70}
 
-# Calls are only made in markets Sky Bet offers for the division, as listed on
-# oddschecker for the 17 Oct 2026 matches. Cards (total, per team, most cards)
-# are priced for the Championship only; no bookmaker prices League 1 or 2 match
-# cards. Sky Bet's home/away corners (needed for both 4+, via a bet builder) and
-# corner unders are Championship and League 1 only. League 2 corner overs come
-# from the user's own Sky Bet check: oddschecker's feed doesn't carry them.
-# Most corners, BTTS and goals over/under are in all three.
-SKYBET = {
-    "Championship": {"corners_over", "corners_under", "side_corners", "dominance", "cards", "btts", "o25"},
-    "League 1": {"corners_over", "corners_under", "side_corners", "dominance", "btts", "o25"},
-    "League 2": {"corners_over", "dominance", "btts", "o25"},
+# THE BUSINESS RULES: which bets the user can actually place on Sky Bet, by
+# division. This is the only place they live; calls, accas and today's bets all
+# go through offered(league, kind).
+#
+# kinds:
+#   corners_over / corners_under   match corner totals
+#   team_corners                   a side's N+ corners / team over-under
+#   most_corners                   which side takes more corners
+#   handicap_fixed                 Sky Bet's ONE corner handicap per match, at its
+#                                  own whole-number line (usually 3 or 4). The app
+#                                  cannot know that line, so it is DISPLAY ONLY:
+#                                  never suggest a specific handicap line anywhere.
+#   both_teams                     bet builder of both sides' team corners
+#                                  (allowed only where team_corners is)
+#   cards, btts, o25
+#
+# League 2: no handicaps, no corner unders, no team corners (so no both_teams);
+#           corner overs and most corners are fine.
+# Championship / League 1: everything above; cards are Championship only.
+MARKETS = {
+    "Championship": {"corners_over", "corners_under", "team_corners", "most_corners",
+                     "handicap_fixed", "both_teams", "cards", "btts", "o25"},
+    "League 1": {"corners_over", "corners_under", "team_corners", "most_corners",
+                 "handicap_fixed", "both_teams", "btts", "o25"},
+    "League 2": {"corners_over", "most_corners", "btts", "o25"},
 }
+# never suggested as a leg whatever the league: the line is Sky Bet's, not ours
+NEVER_SUGGEST = {"handicap_fixed"}
 
 
 def offered(league, market):
-    return market in SKYBET.get(league, ())
+    return market in MARKETS.get(league, ())
+
+
+def suggestible(league, market):
+    return market not in NEVER_SUGGEST and offered(league, market)
 
 # Prediction tags - not calls. Each marks where the model says something
 # clearly different from the norm (rates from replaying 2024-25 and 2025-26).
@@ -181,7 +201,7 @@ def add_bank(row, force=False):
     eh, ea = f(row.get("eh")), f(row.get("ea"))
     if eh is None or ea is None:
         return
-    leg = accas.banker_leg(eh, ea)
+    leg = accas.banker_leg(eh, ea, league=row.get("league"))
     row["bank"] = json.dumps([leg] if leg else [])
 
 
@@ -207,12 +227,12 @@ def calls_for(p):
         out.append(("Cards total", f"Under {kl}", 1 - kq))
 
     # corner dominance: which side takes more corners than the other
-    d = dominance_call(p) if offered(lg, "dominance") else None
+    d = dominance_call(p) if offered(lg, "most_corners") else None
     if d:
         out.append(d)
 
     b4 = f(p.get("both4"))
-    if b4 is not None and b4 >= CALL["both4"] and offered(lg, "side_corners"):
+    if b4 is not None and b4 >= CALL["both4"] and offered(lg, "both_teams"):
         out.append(("Both 4+ corners", "Yes", b4))
 
     bt = f(p.get("btts")) if offered(lg, "btts") else None

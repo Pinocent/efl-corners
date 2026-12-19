@@ -517,6 +517,9 @@ def main():
             j = checker.joint(x["eh"], x["ea"])
             x["lines"] = checker.line_table(x["eh"], x["ea"], j)
             x["j"] = checker.joint_list(x["eh"], x["ea"], j)
+            if ev.offered(x["league"], "handicap_fixed"):
+                x["hcap"] = checker.hcap_table(x["eh"], x["ea"], j)
+    today_bets, today_acca = accas.today_bets(fixtures, now, checker.joint)
     # warnings about each side's recent matches, as they stood before kick-off
     cache = {}
     for x in fixtures:
@@ -555,7 +558,7 @@ def main():
                  "checker": {"bars": accas.BANKER_BAR, "cap": accas.BANKER_CAP, "default": checker.DEFAULT_BAR}},
         "rounds": rinfo, "fixtures": fixtures, "reviews": reviews, "skill": skill,
         "rates": rates_now, "teams": team_table(results, model),
-        "accas": accas_out,
+        "accas": accas_out, "today_bets": today_bets, "today_acca": today_acca,
         "aliases": teams.alias_map({x["home"] for x in fixtures} | {x["away"] for x in fixtures}),
         "matches": match_rows(results), "last_season": season_summary(last),
         "referees": ref_rows,
