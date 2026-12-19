@@ -176,7 +176,6 @@ tr.detail td > div{position:sticky;left:14px;max-width:min(1120px, calc(100vw - 
   .callrow{grid-template-columns:1fr auto;padding:12px 14px}
   .callrow.head{display:none}
   .callrow .m{grid-column:1/-1}
-  .callrow .fairc{display:none}
 }
 
 .hl{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
@@ -483,8 +482,7 @@ details.dd>summary:hover{border-color:var(--muted)}
         <dt>Call</dt><dd id="defCall"></dd>
         <dt>Landed / missed</dt><dd>Whether a call came off once the result was in. A call is made together with its prediction, against the corners line of the day, and both freeze at kick-off. Changing a threshold later never rewrites a past call.</dd>
         <dt>Chance</dt><dd>How likely the model thinks something is. 60% means it should happen about 6 times in 10.</dd>
-        <dt>Fair odds</dt><dd>The chance written as decimal odds (1 ÷ chance). 60% is 1.67. A price higher than this would be good value if the model is right.</dd>
-        <dt>Min odds</dt><dd>The shortest price worth taking: 1 ÷ the model's chance, plus a 5% margin. Only bet if the bookmaker's price is at or above it. Prices are not collected by this page. Championship and League 1 corner handicaps use a whole-number line set by Sky Bet (usually about 3 or 4); League 2 has none.</dd>
+        <dt>Corner handicaps</dt><dd>Championship and League 1 corner handicaps use a whole-number line set by Sky Bet (usually about 3 or 4); League 2 has none.</dd>
         <dt>Corner dominance</dt><dd id="defDom"></dd>
         <dt>Big gap</dt><dd id="defGap"></dd>
         <dt>High corners</dt><dd>A side the model expects to take at least the chosen number of corners (5+, 6+ or 7+; switch it on the High-corner sides panel). 6+ is the default. Over six seasons about 1 side in 8 was tagged 6+, and 60% of them reached it, against 40% of all sides. At 5+ half of all sides qualify, so the tag picks out much less. A prediction, not a call.</dd>
@@ -518,7 +516,6 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;
 const pc = p => p == null || isNaN(p) ? "–" : Math.round(p*100) + "%";
 const f1 = x => x == null ? "–" : (+x).toFixed(1);
 const f2 = x => x == null ? "–" : (+x).toFixed(2);
-const fair = p => p && p > .01 ? (1/p).toFixed(2) : "–";
 const LINES = [7.5,8.5,9.5,10.5,11.5,12.5,13.5];
 const LEAGUES = ["All","Championship","League 1","League 2"];
 const store = { get(k){ try { return localStorage.getItem(k) } catch(e){ return null } },
@@ -690,26 +687,22 @@ function renderLede(){
   setSum("fxSum", `${xs.length} match${xs.length === 1 ? "" : "es"}${played.length ? ` · ${played.length} played` : ""}`);
 }
 
-// ---- Today's bets (DATA.today_bets / today_acca, built in run.py). Prices are no longer
-// collected: each bet shows the shortest price worth taking (min odds = 1/chance x 1.05).
-const minOdds = p => 1 / p * 1.05;
+// ---- Today's bets (DATA.today_bets / today_acca, built in run.py). Model chances only; you judge the price on Sky Bet.
 function todayAcca(a){
   if (!a || !(a.legs || []).length) return `<div class="accabox">No acca today: not enough strong, separate matches.</div>`;
-  const mo = a.min_odds || minOdds(a.p);
   return `<div class="stat banker"><div><span class="tag call">Acca</span></div>
     <div class="fig">${pcs(a.p)}</div>
-    <div class="odds">Chance all ${a.legs.length} legs land (model). <b>Only back at ${oddsStr(mo)} or longer.</b></div>
+    <div class="odds">Chance all ${a.legs.length} legs land (model).</div>
     <ul class="legs">${a.legs.map(l => `<li><span>${esc(l.home)} v ${esc(l.away)}<div class="lg">${esc(l.pick)} · ${esc(l.time || "")} ${esc(l.league || "")}</div></span><span><span class="chip wait">${pc(l.p)}</span></span></li>`).join("")}</ul></div>`;
 }
 function renderToday(){
   const bets = DATA.today_bets || [], acca = DATA.today_acca || null;
-  $("#todayUpd").innerHTML = `<b>${$("#updated").textContent || ""}</b>. Only bet if the bookmaker's price is at or above Min odds.`;
+  $("#todayUpd").innerHTML = `<b>${$("#updated").textContent || ""}</b>.`;
   setSum("todaySum", bets.length ? `${bets.length} bet${bets.length === 1 ? "" : "s"}${acca && acca.legs ? ` · acca ${pcs(acca.p)}` : ""}` : "none");
   if (!bets.length && !(acca && acca.legs)){ $("#todayBox").innerHTML = `<div class="accabox">No bets today: nothing reached the chance bar, or no matches are due.</div>`; return; }
-  const rows = bets.map(b => `<tr><td class="l">${esc(b.time || "")}</td><td class="l">${esc(b.league || "")}</td><td class="l">${tn(b.home, 1)} v ${tn(b.away, 1)}</td><td class="l"><b>${esc(b.pick)}</b><div class="lg">${esc(b.market || "")}</div></td><td class="num">${pc(b.p)}</td><td class="num">${(b.min_odds || minOdds(b.p)).toFixed(2)}</td></tr>`).join("");
-  $("#todayBox").innerHTML = todayAcca(acca) + (bets.length ? `<div class="tablebox" style="margin-top:12px"><table><thead><tr><th class="l">KO</th><th class="l">League</th><th class="l">Match</th><th class="l">Bet</th><th>Chance</th><th>Min odds</th></tr></thead><tbody>${rows}</tbody></table></div>` : "");
+  const rows = bets.map(b => `<tr><td class="l">${esc(b.time || "")}</td><td class="l">${esc(b.league || "")}</td><td class="l">${tn(b.home, 1)} v ${tn(b.away, 1)}</td><td class="l"><b>${esc(b.pick)}</b><div class="lg">${esc(b.market || "")}</div></td><td class="num">${pc(b.p)}</td></tr>`).join("");
+  $("#todayBox").innerHTML = todayAcca(acca) + (bets.length ? `<div class="tablebox" style="margin-top:12px"><table><thead><tr><th class="l">KO</th><th class="l">League</th><th class="l">Match</th><th class="l">Bet</th><th>Chance</th></tr></thead><tbody>${rows}</tbody></table></div>` : "");
 }
-const priceLine = () => "";   // oddschecker prices are no longer collected
 
 function offNote(){
   const off = OFF.filter(x => x.round === S.round && inLeague(x))
@@ -726,29 +719,6 @@ function offNote(){
 // 70-75% landed about 71%, and the rest about 64%
 const tierOf = p => p >= 0.75 ? "Banker" : p >= 0.70 ? "Solid" : "Standard";
 const tierChip = c => { const t = tierOf(c.p); return t === "Standard" ? "" : ` <span class="chip ${t === "Banker" ? "cs" : "hi"}">${t}</span>`; };
-// ---- the bet slip. Calls are made on the statistics; a bet also needs Sky Bet's
-// price to be long enough (c.bet, set in tracker/evaluate.py: the model's chance
-// less 2.5 points, its measured overconfidence, must still beat the price). Every extra acca leg adds the
-// bookmaker's margin again: on 28 Aug-27 Nov prices a single lost about 9%, a
-// treble 24%, a 6-fold 42%. So: singles first, a double, and a small acca.
-function accaBox(calls){
-  const seen = new Set(), legs = calls.filter(c => c.bet)
-    .sort((a,b) => b.edge - a.edge).filter(c => { const k = key(c.x); if (seen.has(k)) return false; seen.add(k); return true; });
-  const priced = calls.filter(c => c.sb_dec).length;
-  const head = `<b>Bet slip.</b> `;
-  if (!legs.length) return `<div class="accabox">${head}${priced
-    ? `No bets this gameweek: none of the ${priced} priced call${priced === 1 ? "" : "s"} is long enough at Sky Bet to beat the model's chance with a margin. The calls still stand as predictions.`
-    : `Waiting for Sky Bet prices (the nightly check adds them). Nothing is a bet until its price is known.`}</div>`;
-  const row = c => li(`${tn(c.x.home,1)} v ${tn(c.x.away,1)}${tierChip(c)}`, esc(c.sb), `${esc(describe(c, c.x).text)} · model ${pc(c.p)}, price says ${pc(1 / c.sb_dec)}`);
-  const fold = xs => ({p: xs.reduce((a,c) => a * c.p, 1), dec: xs.reduce((a,c) => a * c.sb_dec, 1)});
-  const multi = (name, xs) => { const f = fold(xs);
-    return `<div class="lg"><b>${name}</b> (${xs.length} legs, odds about ${f.dec.toFixed(2)}): model chance ${pc(f.p)}, about 1 in ${Math.round(1 / f.p)}. Same-match legs never go together.</div>`; };
-  return `<div class="accabox">${head}${legs.length} call${legs.length === 1 ? "" : "s"} worth backing at Sky Bet's price, best edge first, one per match. <b>Singles</b> on each are the main bet.<div class="hl"><ul>${legs.map(row).join("")}</ul></div>`
-    + (legs.length >= 2 ? multi("Double", legs.slice(0, 2)) : "")
-    + (legs.length >= 3 ? multi("Acca, small stake", legs.slice(0, Math.min(4, legs.length))) : "")
-    + `<div class="lg muted">Calls without a price, or priced too short, are left off. More legs never improve the expected return: they only make the payout bigger and rarer.</div></div>`;
-}
-
 // ---- the three accas (tracker/accas.py, built in run.py). All corner markets, pre-match,
 // not the board's calls: legs come from the model's joint corner distribution. One leg
 // per match, across all leagues.
@@ -761,17 +731,10 @@ function legWords(l){
   return "+-".includes(b[0]) ? `${team} ${b} corner handicap` : `${team} ${b} corners`;
 }
 function accaLeg(l){
-  const st = l.hit === true ? `<span class="chip hit">Landed</span>` : l.hit === false ? `<span class="chip miss">Missed</span>` : `<span class="chip wait">fair ${fair(l.p)}</span>`;
+  const st = l.hit === true ? `<span class="chip hit">Landed</span>` : l.hit === false ? `<span class="chip miss">Missed</span>` : `<span class="chip wait">${pc(l.p)}</span>`;
   return `<li><span>${tn(l.home,1)} v ${tn(l.away,1)}<div class="lg">${esc(legWords(l))} · ${pc(l.p)}</div></span><span>${st}</span></li>`;
 }
 const pcs = p => p < 0.1 ? (p * 100).toFixed(1) + "%" : pc(p);
-const FRACS_A = ["1/4","2/7","1/3","4/9","1/2","4/7","4/6","5/6","evs","11/10","6/5","5/4","6/4","7/4","2/1","9/4","5/2","3/1","7/2","4/1","9/2","5/1","11/2","6/1","13/2","7/1","15/2","8/1","9/1","10/1"]
-  .map(f => { const [x, y] = f === "evs" ? [1, 1] : f.split("/").map(Number); return [f, 1 + x / y]; });
-function fracOdds(d){
-  if (d - 1 >= 10.5) return `${Math.round(d - 1)}/1`;
-  return FRACS_A.reduce((b, f) => Math.abs(Math.log(f[1] / d)) < Math.abs(Math.log(b[1] / d)) ? f : b)[0];
-}
-const oddsStr = d => `${fracOdds(d)} (${d.toFixed(d >= 20 ? 0 : 2)})`;
 function accaCard(kind, title, plain, a, rec, alt, note){
   const head = `<div><span class="tag call">${title}</span></div>`;
   const recWeeks = (rec.weeks || []).filter(w => w.status !== "pending").slice(-12)
@@ -780,27 +743,26 @@ function accaCard(kind, title, plain, a, rec, alt, note){
     : `<div class="lg muted">No finished gameweeks yet.</div>`;
   if (!a) return `<div class="stat ${kind}">${head}<div class="what"><b>${plain}</b></div><div class="fig">None</div><div class="what">Not enough matches with a qualifying leg this gameweek.</div>${alt || ""}<div class="lg muted">${note}</div>${record}</div>`;
   const decided = a.status === "landed" ? `<span class="chip hit">Landed</span>` : a.status === "missed" ? `<span class="chip miss">Missed</span>` : "";
-  const sky = a.sb_dec ? ` Sky Bet about ${a.sb_dec.toFixed(2)}.` : "";
   return `<div class="stat ${kind}">${head}<div class="what"><b>${plain}</b></div><div class="fig">${pcs(a.p)} ${decided}</div>
-    <div class="odds">Chance all ${a.legs.length} legs land, ${a.p >= 0.3 ? `about ${Math.round(a.p * 10)} gameweeks in 10` : `about 1 gameweek in ${Math.round(1 / a.p)}`}.<br><b>Fair odds ${oddsStr(a.fair)}.</b> If it lands, £1 returns about £${a.fair >= 20 ? Math.round(a.fair) : a.fair.toFixed(2)} at fair odds.${sky}</div>
+    <div class="odds">Chance all ${a.legs.length} legs land, ${a.p >= 0.3 ? `about ${Math.round(a.p * 10)} gameweeks in 10` : `about 1 gameweek in ${Math.round(1 / a.p)}`}.</div>
     <ul class="legs">${a.legs.map(accaLeg).join("")}</ul>${alt || ""}<div class="lg muted">${note}</div>${record}</div>`;
 }
 function renderAccas(){
   const w = (DATA.accas.rounds || {})[S.round], rec = DATA.accas.record || {};
-  $("#accaIntro").textContent = "Three accumulators for the gameweek, a ladder by length (Banker, Medium, Long shot), all corner markets, bet before kick-off, across all three leagues. One leg per match in each. They stand apart from the calls and the bet slip below.";
+  $("#accaIntro").textContent = "Three accumulators for the gameweek, a ladder by length (Banker, Medium, Long shot), all corner markets, bet before kick-off, across all three leagues. One leg per match in each. They stand apart from the calls.";
   if (!w){ setSum("accaSum", "none"); $("#accas").innerHTML = `<div class="stat"><div class="what">No predictions for this gameweek yet.</div></div>`; return; }
   const b = w.banker, b3 = w.banker3, m = w.medium, g = w.long;
   setSum("accaSum", `Banker ${b ? pc(b.p) : b3 ? "3-leg " + pc(b3.p) : "none"} · Medium ${m ? pc(m.p) : "none"} · Long shot ${g ? pcs(g.p) : "none"}`);
   const pend = w.final ? "" : "Legs can still change until the gameweek's last kick-off. ";
-  const alt3 = b && b3 ? `<div class="lg"><b>3-leg alternative</b> (the top three): ${pc(b3.p)} to land, fair price ${b3.fair.toFixed(2)}${b3.status !== "pending" ? ` · <b class="${b3.status === "landed" ? "good" : "bad"}">${b3.status}</b>` : ""}.</div>`
-    : !b && b3 ? `<div class="lg"><b>3-leg version</b> from the legs there are: ${pc(b3.p)} to land, fair price ${b3.fair.toFixed(2)}.<ul class="legs">${b3.legs.map(accaLeg).join("")}</ul></div>` : "";
+  const alt3 = b && b3 ? `<div class="lg"><b>3-leg alternative</b> (the top three): ${pc(b3.p)} to land${b3.status !== "pending" ? ` · <b class="${b3.status === "landed" ? "good" : "bad"}">${b3.status}</b>` : ""}.</div>`
+    : !b && b3 ? `<div class="lg"><b>3-leg version</b> from the legs there are: ${pc(b3.p)} to land.<ul class="legs">${b3.legs.map(accaLeg).join("")}</ul></div>` : "";
   $("#accas").innerHTML =
     accaCard("banker", "Banker acca", "The safest picks: most likely to land.", b, rec.banker || {}, alt3,
-      `${pend}The four safest corner legs of the gameweek (handicaps, 4+ corners, totals), each 85%+ in past seasons. In back-tests (2017-26) it landed about 2 gameweeks in 3 (66%), at a typical fair price of about 1.45. Sky Bet prices are short: back it only if the price is at or above the fair price shown.`)
+      `${pend}The four safest corner legs of the gameweek (handicaps, 4+ corners, totals), each 85%+ in past seasons. In back-tests (2017-26) it landed about 2 gameweeks in 3 (66%).`)
     + accaCard("medium", "Medium acca", "The Banker made longer: the 7 safest picks.", m, rec.medium || {}, "",
-      `${pend}The Banker's own pool and ranking, taken seven deep, one leg per match: its first four legs are the Banker's. In back-tests (2017-26) it landed about 1 gameweek in 2 (51%), at a typical fair price of about 2.0 (evens). Fair odds only: Sky Bet's margin comes off every leg.`)
+      `${pend}The Banker's own pool and ranking, taken seven deep, one leg per match: its first four legs are the Banker's. In back-tests (2017-26) it landed about 1 gameweek in 2 (51%).`)
     + accaCard("long", "Long shot", "12 of the model's calls, each stepped down to a safer line.", g, rec.long || {}, "",
-      `${pend}A 12-fold: the board's corner calls (corner dominance, corner totals, both 4+), the strongest one per match, each stepped down line by line (5+ to 4+, over 9.5 to over 8.5) until the model gives it 90% or more (or as near as the lines go, never below 85%); the 12 most likely, plus any further match whose leg is 93% or more (up to 20 legs). If fewer than 12 matches have a call, the rest are filled from the model's leaning on the other matches (the side expected to win more corners, or the total over/under the main line), stepped down the same way. In back-tests (2017-26) it was built in 4 gameweeks out of 5 and landed in about 1 in 3 of those (32%), at a typical fair price of about 3.0 (2/1). Built only when 12 matches have a qualifying leg. Fair odds only: Sky Bet's margin comes off every leg.`);
+      `${pend}A 12-fold: the board's corner calls (corner dominance, corner totals, both 4+), the strongest one per match, each stepped down line by line (5+ to 4+, over 9.5 to over 8.5) until the model gives it 90% or more (or as near as the lines go, never below 85%); the 12 most likely, plus any further match whose leg is 93% or more (up to 20 legs). If fewer than 12 matches have a call, the rest are filled from the model's leaning on the other matches (the side expected to win more corners, or the total over/under the main line), stepped down the same way. In back-tests (2017-26) it was built in 4 gameweeks out of 5 and landed in about 1 in 3 of those (32%) Built only when 12 matches have a qualifying leg.`);
 }
 
 // ---- the calls list
@@ -816,12 +778,12 @@ function renderCalls(){
     $("#calls").innerHTML = `<div class="callrow"><span class="empty" style="grid-column:1/-1">No calls this gameweek. Nothing reached the confidence bar, which is common for corner totals. See the predictions below for the closest cases.</span></div>`;
     return;
   }
-  $("#calls").innerHTML = `<div class="callrow head"><span>Match</span><span>Call</span><span class="r">Chance</span><span class="r fairc">Fair</span><span class="r">Result</span></div>` +
+  $("#calls").innerHTML = `<div class="callrow head"><span>Match</span><span>Call</span><span class="r">Chance</span><span class="r">Result</span></div>` +
     calls.map(c => { const d = describe(c, c.x);
       return `<div class="callrow">
         <span class="m">${tn(c.x.home, 1)} v ${tn(c.x.away, 1)}<div class="lg">${new Date(c.x.date).toLocaleDateString("en-GB",{weekday:"short"})} ${esc(c.x.time||"")} · ${esc(c.x.league)}</div></span>
-        <span class="pick">${esc(d.text)}${tierChip(c)}<div class="why">${esc(d.why)}</div>${priceLine(c)}</span>
-        <span class="r big">${pc(c.p)}</span><span class="r fairc"><span class="muted">${fair(c.p)}</span><div class="lg">fair</div></span>
+        <span class="pick">${esc(d.text)}${tierChip(c)}<div class="why">${esc(d.why)}</div></span>
+        <span class="r big">${pc(c.p)}</span>
         <span class="r">${outcome(c, c.x)}${c.x.hc!=null?`<div class="lg">${esc(callResult(c, c.x))}</div>`:""}</span></div>`; }).join("");
 }
 
@@ -844,21 +806,21 @@ function renderHighlights(){
     .map(o => ({...o, p: atLeastP(o.pmf, S.hi)})).sort((a,b)=>b.p-a.p);
   const hiN = his.filter(o => isHigh(o.mu)).length;
   const hiList = his.slice(0, Math.max(6, Math.min(hiN, 10))).map(o => li(`${tn(o.team, 1)} ${o.where} ${tn(o.opp)}${isHigh(o.mu)?` <span class="chip hi">High</span>`:""}`, pc(o.p),
-      `Expected ${f1(o.mu)} corners · chance of ${S.hi}+ · fair odds ${fair(o.p)}${actual(o.n==null?null:o.n>=S.hi, o.n!=null?`took ${o.n}`:"")}`)).join("");
+      `Expected ${f1(o.mu)} corners · chance of ${S.hi}+${actual(o.n==null?null:o.n>=S.hi, o.n!=null?`took ${o.n}`:"")}`)).join("");
   const lows = xs.filter(x => x.league !== "League 2").flatMap(x => [
       {team:x.home, opp:x.away, where:"v", mu:+x.eh, p:+x.home_u3, x, n:x.hc}, {team:x.away, opp:x.home, where:"at", mu:+x.ea, p:+x.away_u3, x, n:x.ac}])
     .sort((a,b)=>b.p-a.p).slice(0,5)
     .map(o => li(`${tn(o.team, 1)} ${o.where} ${tn(o.opp)}${lowChip(o.p)}`, pc(o.p),
-      `Expected ${f1(o.mu)} corners · fair odds ${fair(o.p)}${actual(o.n==null?null:o.n<3, o.n!=null?`took ${o.n}`:"")}`)).join("");
+      `Expected ${f1(o.mu)} corners${actual(o.n==null?null:o.n<3, o.n!=null?`took ${o.n}`:"")}`)).join("");
   const both = [...xs].sort((a,b)=>b.both4-a.both4).slice(0,5).map(x => li(`${tn(x.home)} v ${tn(x.away)}${callBadge(x,"Both 4+ corners")}`, pc(x.both4),
-      `Expected ${f1(x.eh)}–${f1(x.ea)} · fair odds ${fair(x.both4)}${actual(x.hc==null?null:x.hc>=4&&x.ac>=4, x.hc!=null?`${x.hc}–${x.ac}`:"")}`)).join("");
+      `Expected ${f1(x.eh)}–${f1(x.ea)}${actual(x.hc==null?null:x.hc>=4&&x.ac>=4, x.hc!=null?`${x.hc}–${x.ac}`:"")}`)).join("");
   const totals = [...xs].map(x => { const l = BOOK[x.league] || 10.5, po = +x["o"+String(l).replace(".","")];
       return {x, l, po, lean: Math.abs(po - .5)}; }).sort((a,b)=>b.lean-a.lean).slice(0,5).map(({x,l,po}) => {
       const over = po >= .5, t = x.hc!=null ? x.hc + x.ac : null;
       return li(`${tn(x.home)} v ${tn(x.away)}${callBadge(x,"Corners total")}`, pc(over?po:1-po),
         `${over?"Over":"Under"} ${l} · expected ${f1(x.et)}${x.league==="League 2"&&!over?" · unders not offered in League 2":""}${actual(t==null?null:(over?t>l:t<l), t!=null?`${t} corners`:"")}`); }).join("");
   const goals = [...xs].sort((a,b)=>b.btts-a.btts).slice(0,5).map(x => li(`${tn(x.home)} v ${tn(x.away)}${callBadge(x,"BTTS")}`, pc(x.btts),
-      `xG ${f2(x.lh)}–${f2(x.la)} · fair odds ${fair(x.btts)}${actual(x.hg==null?null:x.hg>0&&x.ag>0, x.hg!=null?`${x.hg}–${x.ag}`:"")}`)).join("");
+      `xG ${f2(x.lh)}–${f2(x.la)}${actual(x.hg==null?null:x.hg>0&&x.ag>0, x.hg!=null?`${x.hg}–${x.ag}`:"")}`)).join("");
   const gapN = xs.filter(bigGap).length;
   setSum("predSum", xs.length ? `${gapN} big gap${gapN === 1 ? "" : "s"} · ${hiN} high-corner side${hiN === 1 ? "" : "s"}` : "");
   $("#highlights").innerHTML = `
@@ -889,9 +851,9 @@ function renderCleanSheets(){
   const played = xs.some(x => x.hg != null);
   setSum("csSum", list.length ? `${list.length} sides · likeliest ${pc(list[0].p)}` : "");
   const show = list.slice(0, 12);
-  let h = `<thead><tr><th class="l">Side</th><th>Chance</th><th>Fair odds</th><th>Opponent's<br>expected goals</th>${played?"<th>Result</th>":""}</tr></thead><tbody>`;
+  let h = `<thead><tr><th class="l">Side</th><th>Chance</th><th>Opponent's<br>expected goals</th>${played?"<th>Result</th>":""}</tr></thead><tbody>`;
   h += show.map(o => `<tr><td class="l">${tn(o.team, 1)}${csChip(o.p)}<div class="lg">${o.venue} ${o.venue==="Home"?"v":"at"} ${tn(o.opp)} · ${esc(o.x.league)}</div></td>
-      <td class="num">${pc(o.p)}</td><td class="muted">${fair(o.p)}</td><td>${f2(o.oppxg)}</td>
+      <td class="num">${pc(o.p)}</td><td>${f2(o.oppxg)}</td>
       ${played?`<td>${o.conceded==null?"–":`<span class="chip ${o.conceded===0?'hit':'miss'}">${o.conceded===0?"Kept":"Conceded "+o.conceded}</span>`}</td>`:""}</tr>`).join("");
   if (!show.length) h += `<tr><td class="l" colspan="5"><span class="empty">No matches for this filter.</span></td></tr>`;
   if (list.length > show.length) h += `<tr><td class="l small muted" colspan="5">The other ${list.length - show.length} sides are below ${pc(show[show.length-1].p)}. Every side's chance is in the match list.</td></tr>`;
@@ -998,7 +960,7 @@ function sidesChart(x, l2){
   const ov = (p, side) => {
     const col = side === "h" ? "var(--accent-soft)" : "var(--blue-soft)";
     const dir = side === "h" ? "to left" : "to right";
-    const txt = side === "h" ? `<span class="o">${fair(p)}</span>${pc(p)}` : `${pc(p)}<span class="o">${fair(p)}</span>`;
+    const txt = pc(p);
     return `<td class="ov ${side} ${p >= .6 ? "hot" : ""}" style="background:linear-gradient(${dir}, ${col} ${p*100}%, transparent ${p*100}%)">${txt}</td>`;
   };
   const un = (p, side) => l2 ? "" : `<td class="un ${side}">${pc(1 - p)}</td>`;
@@ -1012,23 +974,22 @@ function sidesChart(x, l2){
       <th class="team" colspan="${span}" style="text-align:left">${esc(x.away)}<small>expected ${f1(x.ea)}</small></th></tr>
     <tr>${l2?"":'<th style="text-align:right">Under</th>'}<th style="text-align:right">Over</th><th style="text-align:center">Line</th><th style="text-align:left">Over</th>${l2?"":'<th style="text-align:left">Under</th>'}</tr></thead>
     <tbody>${body}</tbody></table></div>
-    <div class="key">Chance of going over each line, with fair odds in grey. 60% or more in colour.${l2?" League 2 markets offer Over lines only.":" Under is the rest."}</div></div>`;
+    <div class="key">Chance of going over each line. 60% or more in colour.${l2?" League 2 markets offer Over lines only.":" Under is the rest."}</div></div>`;
 }
 
 function rung(label, p, cls=""){
-  return `<div class="rung ${cls}"><span>${esc(label)}</span><span class="track"><i style="width:${Math.max(0,Math.min(1,p))*100}%"></i></span><span class="p">${pc(p)}</span><span class="o">${fair(p)}</span></div>`;
+  return `<div class="rung ${cls}"><span>${esc(label)}</span><span class="track"><i style="width:${Math.max(0,Math.min(1,p))*100}%"></i></span><span class="p">${pc(p)}</span></div>`;
 }
-const rhead = t => `<div class="rung hdr"><span>${t}</span><span></span><span class="p">Chance</span><span class="o">Fair</span></div>`;
+const rhead = t => `<div class="rung hdr"><span>${t}</span><span></span><span class="p">Chance</span></div>`;
 // Corner handicap: Sky Bet sets its own whole-number line (usually about 3 or 4) in the
 // Championship and League 1; League 2 has none. Read the line off Sky Bet and look it up here.
 function hcapTable(x){
   if (x.league === "League 2" || !(x.hcap || []).length) return "";
   const fav = h => h.fav === "h" ? x.home : x.away, dog = h => h.fav === "h" ? x.away : x.home;
-  const mo = p => p > 0 ? (minOdds(p)).toFixed(2) : "–";
   const body = x.hcap.map(h => { const dw = h.lose, dg = h.lose + h.tie;
-    return `<tr><td class="l"><b>${tn(fav(h), 1)} −${h.line}</b></td><td>${pc(h.win)}<div class="lg">min ${mo(h.win)}</div></td><td>${pc(h.tie)}</td><td class="l"><b>${tn(dog(h), 1)} +${h.line}</b></td><td>${pc(dw)}<div class="lg">min ${mo(dw)}</div></td><td>${pc(dg)}<div class="lg">incl. tie · min ${mo(dg)}</div></td></tr>`; }).join("");
+    return `<tr><td class="l"><b>${tn(fav(h), 1)} −${h.line}</b></td><td>${pc(h.win)}</td><td>${pc(h.tie)}</td><td class="l"><b>${tn(dog(h), 1)} +${h.line}</b></td><td>${pc(dw)}</td><td>${pc(dg)}<div class="lg">incl. tie</div></td></tr>`; }).join("");
   return `<div class="sides"><div class="eyebrow">Corner handicap (Sky Bet line)</div><div class="scroll"><table><thead><tr><th class="l">Favourite</th><th>Wins</th><th>Tie</th><th class="l">Other side</th><th>Wins</th><th>Wins or ties</th></tr></thead><tbody>${body}</tbody></table></div>
-    <div class="key">Sky Bet sets its own whole-number line (usually about 3 or 4); the model can't see it. Find Sky Bet's line, then read the row. Only back it at or above the min odds. On a tie the stake is returned on a whole-number line at most books, so the "wins" figure is the one to price against.</div></div>`;
+    <div class="key">Sky Bet sets its own whole-number line (usually about 3 or 4); the model can't see it. Find Sky Bet's line, then read the row. On a tie the stake is returned on a whole-number line at most books, so the "wins" figure is the one to compare.</div></div>`;
 }
 function ladders(x){
   const l2 = x.league === "League 2";
@@ -1123,15 +1084,10 @@ function renderTrack(){
         return `<div class="wk" title="GW${g.r.n}: ${g.h} of ${g.n}"><span>${pc(q)}</span><i style="height:${Math.max(q * maxH, 2)}px"></i></div>`; }).join("")}</div>
       <div class="wklabels">${gw.map(g => `<span>GW${g.r.n}<br>${g.n} call${g.n === 1 ? "" : "s"}</span>`).join("")}</div>`;
     const dom = by["Corner dominance"];
-    // settled calls with a Sky Bet price: what £1 on each would have made
-    const priced = cs.filter(c => c.sb_dec), val = priced.filter(c => c.bet);
-    const ret = xs => xs.reduce((s, c) => s + (c.hit ? c.sb_dec - 1 : -1), 0);
-    const money = v => `${v >= 0 ? "+" : "−"}£${Math.abs(v).toFixed(2)}`;
     $("#trCalls").innerHTML = `
       <div class="tiles">
         ${trTile("Calls landed", `${h} of ${n}`, `${pc(h / n)} of the calls that have been played`)}
         ${trTile("The model said", pc(said), "its average chance on those calls")}
-        ${priced.length ? trTile("At Sky Bet prices", money(ret(priced)), `£1 on each of ${priced.length} priced call${priced.length === 1 ? "" : "s"}${val.length ? `; the ${val.length} on the bet slip: ${money(ret(val))}` : ""}`) : ""}
         ${dom ? trTile("Corner dominance", `${dom.h} of ${dom.n}`, `${pc(dom.h / dom.n)} · model said ${pc(dom.p / dom.n)}`) : ""}
         ${by["Cards total"] ? trTile("Card totals", `${by["Cards total"].h} of ${by["Cards total"].n}`, `${pc(by["Cards total"].h / by["Cards total"].n)} · model said ${pc(by["Cards total"].p / by["Cards total"].n)}`) : ""}
         ${trTile("Still to play", pending, "calls waiting on results")}

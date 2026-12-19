@@ -293,16 +293,34 @@ def build_accas(rows, rinfo, off, now):
         w.update(round=info["id"], n=info["n"], final=all(ev.started(r, now) for r in xs))
         weeks.append(w)
         by_round[info["id"]] = w
-    return {"rounds": by_round, "record": accas.record(weeks)}
+    record = accas.record(weeks)
+    strip_odds(by_round)
+    return {"rounds": by_round, "record": record}
+
+
+ODDS_KEYS = {"fair", "min_odds", "sb", "sb_dec"}
+
+
+def strip_odds(o):
+    """Prices are not shown on the board: drop odds fields from what goes to data.json."""
+    if isinstance(o, dict):
+        for k in [k for k in o if k in ODDS_KEYS]:
+            del o[k]
+        for v in o.values():
+            strip_odds(v)
+    elif isinstance(o, list):
+        for v in o:
+            strip_odds(v)
+    return o
 
 
 def describe_acca(a, label):
     if not a:
         return f"    {label}: not enough qualifying legs"
-    lines = [f"    {label}: {len(a['legs'])} legs, all land {a['p']:.1%} (fair price {a['fair']:.2f})"]
+    lines = [f"    {label}: {len(a['legs'])} legs, all land {a['p']:.1%}"]
     for l in a["legs"]:
         what = accas.describe(l, l["home"], l["away"])
-        lines.append(f"      {l['home']} v {l['away']}: {what}  {l['p']:.0%}" + (f"  Sky Bet {l['sb']}" if l.get("sb") else ""))
+        lines.append(f"      {l['home']} v {l['away']}: {what}  {l['p']:.0%}" )
     return "\n".join(lines)
 
 
@@ -519,7 +537,7 @@ def main():
             x["j"] = checker.joint_list(x["eh"], x["ea"], j)
             if ev.offered(x["league"], "handicap_fixed"):
                 x["hcap"] = checker.hcap_table(x["eh"], x["ea"], j)
-    today_bets, today_acca = accas.today_bets(fixtures, now, checker.joint)
+    today_bets, today_acca = map(strip_odds, accas.today_bets(fixtures, now, checker.joint))
     # warnings about each side's recent matches, as they stood before kick-off
     cache = {}
     for x in fixtures:
@@ -566,6 +584,7 @@ def main():
                        "health": review.health([r for r in rows if r["model"] == "v3"],
                                                [r for r in rows if r["model"] == "v3"])},
     }
+    strip_odds(payload)
     with open(os.path.join(DOCS, "data.json"), "w") as fh:
         json.dump(payload, fh, default=str)
     with open(TEMPLATE, encoding="utf-8") as fh:

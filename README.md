@@ -17,9 +17,8 @@ and League 2, logs every prediction, and marks it against the result.
   each match shows the chance at lines 1-5 (win / tie / lose) instead. Cards:
   Championship only. Acca legs never use handicaps.
 - **Today's bets** at the top of the Gameweek page: the next matchday's bets
-  (team N+ corners, most corners, totals) with the model's chance and the
-  minimum odds worth taking, plus a 4-leg acca when four legs reach 85%.
-- Sky Bet prices are no longer collected (Oddschecker blocks scripts).
+  (team N+ corners, most corners, totals) with the model's chance (no odds), plus a 4-leg acca when four legs reach 85%.
+- Odds are not shown anywhere on the board: it gives model chances only, and you judge the price on Sky Bet. Sky Bet prices are no longer collected (Oddschecker blocks scripts), and odds fields are stripped from `data.json`.
   Sections below about the nightly task and price checks are history.
 
 ## Run it
@@ -182,9 +181,7 @@ their running record).
   (walk-forward, no peeking), all at least 85%, so the bars didn't need
   changing. Never used: plain dominance, both teams 3+/4+, over 8.5, underdog
   handicaps. Backtested, the 4-leg acca landed in 76% of gameweeks in 2024-25
-  and 64% in 2025-26 (legs 93% and 90%); the 3-leg 91% and 72%. Sky Bet's price
-  for four such legs is short (the model's fair price is about 1.4), so the page
-  shows the fair price: only worth backing if the real price is longer.
+  and 64% in 2025-26 (legs 93% and 90%); the 3-leg 91% and 72%.
 - **Medium acca: the Banker made longer.** The same safest-leg pool and
   ranking as the Banker, taken seven deep (`MEDIUM_LEGS`), one leg per match.
   Its first four legs are the Banker's. Built only when seven matches have a
@@ -216,7 +213,7 @@ their running record).
   and above are built in too few gameweeks) that keeps the ladder in every
   season: Long shot landing below the Medium's, at a bigger price. Walk-forward
   replay (calls and corner lines recomputed, line = the league's season average
-  so far). Built / landed % / typical fair odds:
+  so far). Built / landed % (the odds are the model's own, kept for history only):
 
   | Season | Banker | Medium (7) | Long shot, 0.90 | Long, 0.88 | Long, 0.85 |
   |---|---|---|---|---|---|
@@ -230,8 +227,7 @@ their running record).
   | All | 410 / 66% | 387 / 51% | 281 / 33% | 336 / 27% | 375 / 19% |
 
   Banker and Medium are not tuned; the Long shot's step was the only choice.
-- **Fair prices only.** Neither the Medium nor the Long shot has a Sky Bet price
-  on the page: the legs include lines the nightly price check doesn't collect.
+- **Chances only.** The accas show the combined chance, no prices.
 - **Record.** Legs and accas are marked against the result like any call. Legs
   can change until a gameweek's last kick-off, so only finished gameweeks
   count. The Medium's legs come from the Banker legs frozen in the predictions
