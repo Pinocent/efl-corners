@@ -262,7 +262,6 @@ date,time,league,home,away
 2026-09-20,13:30,Championship,Norwich,Bolton
 2026-09-20,12:00,Championship,Wolves,West Brom
 2026-09-26,15:00,League 1,Cambridge Utd,AFC Wimbledon
-2026-09-26,15:00,League 1,Mansfield,Leyton Orient
 2026-09-26,15:00,League 1,Plymouth,Burton
 2026-09-26,15:00,League 1,Stockport,Peterborough
 2026-09-26,15:00,League 1,Wycombe,Reading
@@ -740,6 +739,7 @@ date,time,league,home,away
 2026-12-19,15:00,League 2,Walsall,Shrewsbury
 2026-12-19,15:00,League 2,York,Crawley
 2026-12-20,13:00,League 2,Colchester,Fleetwood
+2026-12-22,19:45,League 1,Mansfield,Leyton Orient
 2026-12-26,15:00,Championship,Blackburn,Birmingham
 2026-12-26,12:30,Championship,Bolton,Burnley
 2026-12-26,15:00,Championship,Cardiff,Millwall
@@ -848,11 +848,10 @@ date,time,league,home,away
 2027-01-02,15:00,League 1,Stockport,Burton
 2027-01-02,15:00,League 2,Gillingham,Exeter
 2027-01-02,15:00,League 2,Northampton,Bristol Rovers
-2027-01-08,20:00,League 1,Burton,Blackpool
 2027-01-09,15:00,League 1,Bradford,Bromley
+2027-01-09,20:00,League 1,Burton,Blackpool
 2027-01-09,15:00,League 1,Doncaster,Wycombe
 2027-01-09,15:00,League 1,Huddersfield,Barnsley
-2027-01-09,15:00,League 1,Leicester,Reading
 2027-01-09,15:00,League 1,Luton,Sheffield Wed
 2027-01-09,15:00,League 1,MK Dons,Stockport
 2027-01-09,15:00,League 1,Mansfield,Plymouth
@@ -1207,6 +1206,7 @@ date,time,league,home,away
 2027-03-02,19:45,Championship,Middlesbrough,Blackburn
 2027-03-02,19:45,Championship,Norwich,Millwall
 2027-03-02,19:45,Championship,Watford,Wrexham
+2027-03-02,19:45,League 1,Leicester,Reading
 2027-03-03,20:00,Championship,Portsmouth,Lincoln
 2027-03-03,19:45,Championship,Sheffield Utd,Swansea
 2027-03-03,19:45,Championship,Stoke,Southampton
