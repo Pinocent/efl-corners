@@ -37,9 +37,11 @@ Each GitHub run first runs `espn_results.py`, which finds matches from the last
 referee). The official football-data.co.uk feed replaces corners, goals and
 cards when it publishes them, usually a day or two later.
 
-Runs are started by a timer on the Mac, which pushes `last_sync.txt` on match
-days at 17:20 and 22:20. GitHub's own two-hourly schedule is only a backstop:
-its runs actually start about 7 hours apart, up to 10. The page shows "N
+Each round of fixtures gets two refreshes: one from 17:00 the day before its
+first match, and one after its last match to collect results (retried about
+daily, for up to 4 days, while any are missing). `due.py` decides. A timer on the
+Mac checks it at 17:20 and 22:45 and pushes `last_sync.txt` when due; GitHub
+checks it once a day (06:20 UTC, often starting late) as a backup. The page shows "N
 results late" when a match from the last 14 days still has no result 24 hours
 after kick-off.
 
@@ -239,7 +241,7 @@ review flags something. `python3 self_review.py` prints the latest review;
 | `referees.csv` | Referee appointments added by hand |
 | `schedule_2627.csv` | The season's fixture list, saved on every good download; used when fixturedownload.com refuses the cloud |
 | `managers.csv` | Manager changes since 2017-18, from Wikipedia (`tracker/managers.py`); used by `backtest.py` |
-| `last_sync.txt` | When the Mac last pushed (its match-day timer, or `sync_to_github.sh`); pushing it rebuilds the board |
+| `last_sync.txt` | When the Mac last pushed (its refresh timer, or `sync_to_github.sh`); pushing it rebuilds the board |
 | `espn_results.py` | Adds finished results from ESPN to `manual_results.csv`, in the GitHub job |
 | `collect_todo.py` | Lists matches still needing a result or referee; `espn_results.py` uses it |
 | `efl_referees.csv` | The EFL's referee appointments, read from its news articles and saved (`tracker/efl.py`) |

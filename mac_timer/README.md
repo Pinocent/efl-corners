@@ -1,7 +1,10 @@
-# Match-day timer (Mac)
+# Refresh timer (Mac)
 
-Pushes `last_sync.txt` at 17:20 and 22:20 on match days so GitHub rebuilds the
-board promptly; GitHub's own timer often starts hours late. Uses no Claude credits.
+Checks `due.py` at 17:20 and 22:45 and pushes `last_sync.txt` only when a
+refresh is due, so GitHub rebuilds the board: once from 17:00 the day before a
+round of fixtures, once after its last match, and again about daily (up to 4
+days) while a result is missing. GitHub's daily run is the backup if the Mac is
+off. Uses no Claude credits.
 
 Install or update:
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 The update. No arguments, no third-party packages. Runs the same on a Mac
-or in GitHub Actions (every two hours there, and whenever the Mac syncs).
+or in GitHub Actions (twice per round (due.py) there, and whenever the Mac syncs).
 
   1. downloads results (goals, corners, xG, shots, red cards) + the fixture list
   2. merges manual_results.csv for matches the feed hasn't published yet

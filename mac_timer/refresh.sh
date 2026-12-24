@@ -1,8 +1,9 @@
 #!/bin/bash
-# Asks GitHub to rebuild the EFL corners board after the afternoon and evening
-# games. No Claude involved: it pushes last_sync.txt, which starts the build.
-# Run by the LaunchAgent com.eflcorners.refresh at 17:20 and 22:20 (or when the
-# Mac next wakes). It does nothing unless there were games today or yesterday.
+# Asks GitHub to rebuild the EFL corners board shortly before each round of
+# fixtures and after it for the results. No Claude involved: it pushes
+# last_sync.txt, which starts the build. Run by the LaunchAgent
+# com.eflcorners.refresh at 17:20 and 22:45 (or when the Mac next wakes); due.py
+# decides whether there is anything to do.
 # It works in its own small clone, because macOS keeps background jobs out of
 # Documents. Install: see mac_timer/README.md.   Force a run: refresh.sh --force
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
@@ -19,15 +20,16 @@ cd "$CLONE" || exit 1
 
 for try in 1 2 3; do
     if git fetch -q --depth 1 origin main && git reset -q --hard origin/main; then
-        if [ "$1" != "--force" ] &&
-           ! grep -qE "^($(date +%F)|$(date -v-1d +%F))," schedule_*.csv; then
-            say "no games today or yesterday"; exit 0
+        if [ "$1" != "--force" ]; then
+            why=$(/usr/bin/python3 due.py 2>&1); code=$?
+            say "$why"
+            [ $code -eq 3 ] && exit 0       # anything else, faults included: go ahead
         fi
         date -u '+%Y-%m-%dT%H:%M:%SZ' > last_sync.txt &&
         git add last_sync.txt &&
         git -c user.name="corners-timer" -c commit.gpgsign=false \
             -c user.email="corners-timer@users.noreply.github.com" \
-            commit -q -m "Match-day refresh $(date '+%Y-%m-%d %H:%M')" &&
+            commit -q -m "Fixture-round refresh $(date '+%Y-%m-%d %H:%M')" &&
         git push -q origin HEAD:main && { say "asked GitHub to rebuild the board"; exit 0; }
     fi
     sleep 20

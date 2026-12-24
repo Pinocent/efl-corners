@@ -2,19 +2,18 @@ name: Update corners board
 
 on:
   schedule:
-    # Every two hours, at 20 past (UTC). This is the backstop, not the main
-    # trigger: GitHub starts scheduled runs when it has capacity, and here they
-    # actually start about 7 hours apart, up to 10. The prompt trigger is the
-    # Mac's timer, which pushes last_sync.txt on match days at 17:20 and 22:20
-    # and rebuilds the board within minutes.
-    - cron: "20 */2 * * *"
+    # Once a day (UTC), as a backup in case the Mac is off: due.py skips the
+    # build unless a preview or results are still owed. GitHub often starts
+    # scheduled runs hours late. The prompt trigger is the Mac's timer, which
+    # pushes last_sync.txt before and after each round of fixtures.
+    - cron: "20 6 * * *"
   workflow_dispatch: {}        # "Run workflow" button on GitHub
   push:
     branches: [main]       # a review branch never rebuilds or commits the board
     paths:
       - manual_results.csv     # results (ESPN's, or added by hand)
       - referees.csv           # referee appointments added by hand
-      - last_sync.txt          # the Mac's match-day timer, new data or not
+      - last_sync.txt          # the Mac's refresh timer, new data or not
       - checkin.txt            # our check-ins with the model (self_review.py)
       - schedule_*.csv         # the fixture list, refreshed from the Mac
       - efl_referees.csv       # the EFL's referee appointments, refreshed from the Mac
@@ -38,16 +37,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Is a refresh due?
+        # scheduled runs only; a push or "Run workflow" always builds
+        id: due
+        if: github.event_name == 'schedule'
+        run: |
+          code=0
+          python due.py || code=$?      # 3 = nothing due; a fault still builds
+          if [ "$code" -eq 3 ]; then echo "due=no" >> "$GITHUB_OUTPUT"; fi
       - name: Check the self-review logic
+        if: steps.due.outputs.due != 'no'
         # the self-review can change predictions on its own, so its tests must
         # pass before anything is built or published
         run: python -m unittest discover tests
       - name: Collect finished results from ESPN
+        if: steps.due.outputs.due != 'no'
         # no LLM: reads ESPN's public feed, appends to manual_results.csv
         run: python espn_results.py
       - name: Build predictions and dashboard
+        if: steps.due.outputs.due != 'no'
         run: python run.py
       - name: Save results
+        if: steps.due.outputs.due != 'no'
         run: |
           git config user.name "corners-bot"
           git config user.email "corners-bot@users.noreply.github.com"
