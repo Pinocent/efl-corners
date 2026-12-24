@@ -1,10 +1,11 @@
 import csv
 import os
+import sys
 import tempfile
 import unittest
 
-import espn_check as ec
-import espn_results as er
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import espn_results as er  # noqa: E402
 
 
 def summ(done=True, corners=(6, 3), yc=(1, 2), poss=(55, 45)):
@@ -32,11 +33,11 @@ M = {"date": "2026-12-18", "league": "Championship", "home": "West Brom", "away"
 
 class T(unittest.TestCase):
     def setUp(self):
-        ec._boards.clear()
+        er._boards.clear()
         d = tempfile.mkdtemp()
         self.path = os.path.join(d, "m.csv")
         with open(self.path, "w") as f:
-            f.write(",".join(ec.FIELDS) + "\n")
+            f.write(",".join(er.FIELDS) + "\n")
 
     def test_maps_and_writes(self):
         w = er.run([M], fetcher(summ()), self.path)
@@ -50,7 +51,7 @@ class T(unittest.TestCase):
 
     def test_no_duplicates(self):
         er.run([M], fetcher(summ()), self.path)
-        ec._boards.clear()
+        er._boards.clear()
         self.assertEqual(er.run([M], fetcher(summ(corners=(7, 7))), self.path), [])
         self.assertEqual(len(list(csv.DictReader(open(self.path)))), 1)
 
@@ -60,6 +61,43 @@ class T(unittest.TestCase):
     def test_unmatched_name(self):
         m = dict(M, home="Nowhere FC")
         self.assertEqual(er.run([m], fetcher(summ()), self.path), [])
+
+
+def row(**kw):
+    r = {"date": "2026-11-14", "league": "League 2", "home": "Fleetwood", "away": "Tranmere",
+         "HomeGoals": 1, "AwayGoals": 0, "HomeCorners": 8, "AwayCorners": 6,
+         "HomePossession": 51, "AwayPossession": 49, "HomeCrosses": None, "AwayCrosses": None,
+         "HomeYellow": 1, "AwayYellow": 1, "HomeRed": 0, "AwayRed": 0, "HomeFouls": 9, "AwayFouls": 8}
+    r.update(kw)
+    return r
+
+
+class Sanity(unittest.TestCase):
+    def test_good_row_passes(self):
+        self.assertEqual(er.sanity(row()), [])
+
+    def test_missing_cards_rejected(self):
+        self.assertIn("HomeYellow missing", er.sanity(row(HomeYellow=None)))
+
+    def test_silly_numbers_rejected(self):
+        for bad in ({"HomeCorners": 31}, {"HomePossession": 70}, {"AwayRed": -1}, {"HomeGoals": "2"}):
+            self.assertTrue(er.sanity(row(**bad)), bad)
+
+
+class Append(unittest.TestCase):
+    def test_appends_once_and_keeps_existing_rows(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "manual_results.csv")
+            with open(path, "w", newline="") as fh:
+                fh.write(",".join(er.FIELDS) + "\n")
+                fh.write("2026-10-24,League 2,York,Port Vale,2,0,2,8,48,52,13,18,0,1,0,0,13,7,David Webb")  # no newline
+            self.assertEqual(len(er.append([row()], path)), 1)
+            self.assertEqual(er.append([row(home="Fleetwood Town")], path), [])    # same match, other spelling
+            with open(path, newline="") as fh:
+                rows = list(csv.DictReader(fh))
+            self.assertEqual([r["Home"] for r in rows], ["York", "Fleetwood"])
+            self.assertEqual(rows[0]["Referee"], "David Webb")
+            self.assertEqual((rows[1]["HomeCrosses"], rows[1]["Referee"]), ("", ""))
 
 
 if __name__ == "__main__":

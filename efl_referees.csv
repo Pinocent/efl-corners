@@ -1,63 +1,175 @@
-date,time,league,home,away,referee,article,published
-2026-09-26,15:00,League 1,Cambridge Utd,AFC Wimbledon,Ben Toner,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z
-2026-09-26,15:00,League 1,Plymouth,Burton,Simon Mather,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z
-2026-09-26,15:00,League 1,Stockport,Peterborough,Ross Martin,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z
-2026-09-26,15:00,League 1,Wycombe,Reading,Tom Reeves,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z
-2026-09-26,15:00,League 2,Bristol Rovers,Exeter,Martin Coy,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z
-2026-09-26,15:00,League 2,Cheltenham,Chesterfield,Dean Whitestone,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z
-2026-09-26,15:00,League 2,Fleetwood,Rochdale,Alex Chilowicz,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z
-2026-09-26,15:00,League 2,Newport,Grimsby,Darren Drysdale,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z
-2026-09-26,17:30,League 2,Oldham,Salford,Isaac Searle,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z
-2026-09-26,15:00,League 2,Rotherham,Crewe,David Rock,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z
-2026-09-26,15:00,League 2,Shrewsbury,Colchester,Jamie Robinson,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z
-2026-09-26,15:00,League 2,Swindon,Accrington,Harrison Blair,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z
-2026-09-26,15:00,League 2,Tranmere,Walsall,Stephen Parkinson,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z
-2026-09-26,15:00,League 2,York,Gillingham,Scott Oldham,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z
-2026-10-03,15:00,League 1,Burton,Huddersfield,Neil Hair,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z
-2026-10-03,15:00,League 1,Leyton Orient,Plymouth,Scott Oldham,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z
-2026-10-03,15:00,League 1,Reading,Bradford,Paul Howard,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z
-2026-10-03,15:00,League 2,Accrington,Cheltenham,Jamie O'Connor,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z
-2026-10-03,12:30,League 2,Chesterfield,Tranmere,Thomas Parsons,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z
-2026-10-03,15:00,League 2,Crewe,Bristol Rovers,Matthew Russell,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z
-2026-10-03,15:00,League 2,Exeter,Rotherham,Lewis Sandoe,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z
-2026-10-03,15:00,League 2,Gillingham,Newport,Carl Brook,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z
-2026-10-03,15:00,League 2,Grimsby,Shrewsbury,Matt Corlett,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z
-2026-10-03,15:00,League 2,Rochdale,Swindon,Alan Dale,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z
-2026-10-03,15:00,League 2,Salford,Fleetwood,Ross Martin,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z
-2026-10-09,20:00,Championship,West Ham,QPR,Ruebyn Ricardo,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,Championship,Blackburn,Cardiff,Anthony Backhouse,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,Championship,Bolton,Stoke,Tom Kird,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,12:30,Championship,Charlton,Bristol City,Tom Reeves,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,Championship,Derby,Wrexham,Matt Donohue,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,Championship,Middlesbrough,Wolves,Farai Hallam,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,Championship,Preston,Millwall,Ben Speedie,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,Championship,Sheffield Utd,Lincoln,Josh Smith,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,12:30,Championship,Swansea,Norwich,Andrew Kitchen,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,Championship,Watford,Burnley,Andy Madley,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,12:30,Championship,West Brom,Birmingham,Gavin Ward,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,League 1,Bradford,Leyton Orient,Dean Whitestone,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,League 1,Cambridge Utd,Blackpool,Lewis Sandoe,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,League 1,Doncaster,Burton,Harrison Blair,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,League 1,Huddersfield,Sheffield Wed,Edward Duckworth,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,League 1,Leicester,Peterborough,Simon Hooper,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,League 1,MK Dons,Reading,Matt Corlett,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,League 1,Mansfield,Bromley,Simon Mather,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,12:30,League 1,Notts County,Oxford Utd,Carl Brook,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,12:30,League 1,Plymouth,AFC Wimbledon,Stephen Parkinson,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,League 1,Stevenage,Wigan,Abigail Byrne,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,League 1,Stockport,Barnsley,Martin Coy,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,League 1,Wycombe,Luton,Scott Oldham,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,League 2,Bristol Rovers,Barnet,Tim Robinson,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,League 2,Cheltenham,Salford,David Rock,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,League 2,Crawley,Chesterfield,Ben Atkinson,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,League 2,Fleetwood,Walsall,Jamie Robinson,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,League 2,Newport,Colchester,Oliver Mackey,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,12:30,League 2,Oldham,Accrington,Ben Toner,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,League 2,Port Vale,Grimsby,Ross Martin,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,League 2,Rotherham,Gillingham,William Davis,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,League 2,Shrewsbury,Exeter,Declan Brown,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,12:30,League 2,Swindon,Crewe,Jamie O'Connor,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,League 2,Tranmere,Rochdale,Sunny Singh Gill,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-10,15:00,League 2,York,Northampton,Michael Barlow,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-11,12:00,Championship,Southampton,Portsmouth,Adam Herczeg,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
-2026-10-15,20:00,League 1,Mansfield,Oxford Utd,Thomas Parsons,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z
+date,time,league,home,away,referee,article,published,partial
+2026-09-26,15:00,League 1,Cambridge Utd,AFC Wimbledon,Ben Toner,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z,
+2026-09-26,15:00,League 1,Plymouth,Burton,Simon Mather,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z,
+2026-09-26,15:00,League 1,Stockport,Peterborough,Ross Martin,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z,
+2026-09-26,15:00,League 1,Wycombe,Reading,Tom Reeves,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z,
+2026-09-26,15:00,League 2,Bristol Rovers,Exeter,Martin Coy,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z,
+2026-09-26,15:00,League 2,Cheltenham,Chesterfield,Dean Whitestone,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z,
+2026-09-26,15:00,League 2,Fleetwood,Rochdale,Alex Chilowicz,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z,
+2026-09-26,15:00,League 2,Newport,Grimsby,Darren Drysdale,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z,
+2026-09-26,17:30,League 2,Oldham,Salford,Isaac Searle,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z,
+2026-09-26,15:00,League 2,Rotherham,Crewe,David Rock,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z,
+2026-09-26,15:00,League 2,Shrewsbury,Colchester,Jamie Robinson,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z,
+2026-09-26,15:00,League 2,Swindon,Accrington,Harrison Blair,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z,
+2026-09-26,15:00,League 2,Tranmere,Walsall,Stephen Parkinson,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z,
+2026-09-26,15:00,League 2,York,Gillingham,Scott Oldham,https://www.efl.com/news/2026/september/25/referee-appointments--26-september/,2026-09-25T08:45:08Z,
+2026-10-03,15:00,League 1,Burton,Huddersfield,Neil Hair,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z,
+2026-10-03,15:00,League 1,Leyton Orient,Plymouth,Scott Oldham,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z,
+2026-10-03,15:00,League 1,Reading,Bradford,Paul Howard,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z,
+2026-10-03,15:00,League 2,Accrington,Cheltenham,Jamie O'Connor,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z,
+2026-10-03,12:30,League 2,Chesterfield,Tranmere,Thomas Parsons,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z,
+2026-10-03,15:00,League 2,Crewe,Bristol Rovers,Matthew Russell,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z,
+2026-10-03,15:00,League 2,Exeter,Rotherham,Lewis Sandoe,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z,
+2026-10-03,15:00,League 2,Gillingham,Newport,Carl Brook,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z,
+2026-10-03,15:00,League 2,Grimsby,Shrewsbury,Matt Corlett,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z,
+2026-10-03,15:00,League 2,Rochdale,Swindon,Alan Dale,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z,
+2026-10-03,15:00,League 2,Salford,Fleetwood,Ross Martin,https://www.efl.com/news/2026/september/29/referee-appointments--3-6-october/,2026-09-29T09:07:06Z,
+2026-10-09,20:00,Championship,West Ham,QPR,Ruebyn Ricardo,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,Championship,Blackburn,Cardiff,Anthony Backhouse,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,Championship,Bolton,Stoke,Tom Kird,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,12:30,Championship,Charlton,Bristol City,Tom Reeves,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,Championship,Derby,Wrexham,Matt Donohue,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,Championship,Middlesbrough,Wolves,Farai Hallam,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,Championship,Preston,Millwall,Ben Speedie,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,Championship,Sheffield Utd,Lincoln,Josh Smith,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,12:30,Championship,Swansea,Norwich,Andrew Kitchen,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,Championship,Watford,Burnley,Andy Madley,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,12:30,Championship,West Brom,Birmingham,Gavin Ward,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,League 1,Bradford,Leyton Orient,Dean Whitestone,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,League 1,Cambridge Utd,Blackpool,Lewis Sandoe,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,League 1,Doncaster,Burton,Harrison Blair,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,League 1,Huddersfield,Sheffield Wed,Edward Duckworth,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,League 1,Leicester,Peterborough,Simon Hooper,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,League 1,MK Dons,Reading,Matt Corlett,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,League 1,Mansfield,Bromley,Simon Mather,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,12:30,League 1,Notts County,Oxford Utd,Carl Brook,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,12:30,League 1,Plymouth,AFC Wimbledon,Stephen Parkinson,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,League 1,Stevenage,Wigan,Abigail Byrne,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,League 1,Stockport,Barnsley,Martin Coy,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,League 1,Wycombe,Luton,Scott Oldham,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,League 2,Bristol Rovers,Barnet,Tim Robinson,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,League 2,Cheltenham,Salford,David Rock,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,League 2,Crawley,Chesterfield,Ben Atkinson,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,League 2,Fleetwood,Walsall,Jamie Robinson,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,League 2,Newport,Colchester,Oliver Mackey,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,12:30,League 2,Oldham,Accrington,Ben Toner,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,League 2,Port Vale,Grimsby,Ross Martin,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,League 2,Rotherham,Gillingham,William Davis,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,League 2,Shrewsbury,Exeter,Declan Brown,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,12:30,League 2,Swindon,Crewe,Jamie O'Connor,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,League 2,Tranmere,Rochdale,Sunny Singh Gill,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-10,15:00,League 2,York,Northampton,Michael Barlow,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-11,12:00,Championship,Southampton,Portsmouth,Adam Herczeg,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-10-15,20:00,League 1,Mansfield,Oxford Utd,Thomas Parsons,https://www.efl.com/news/2026/october/07/referee-appointments--9---15-october/,2026-10-07T11:46:43Z,
+2026-12-11,20:00,Championship,Bolton,Wrexham,Gavin Ward,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,Championship,Blackburn,Derby,Oliver Langford,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,Championship,Cardiff,Southampton,Craig Pawson,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,Championship,Charlton,Swansea,David Webb,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,Championship,Portsmouth,Birmingham,Josh Smith,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,12:30,Championship,Preston,Middlesbrough,Matt Corlett,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,12:30,Championship,QPR,Watford,Anthony Backhouse,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,Championship,Sheffield Utd,Burnley,Elliot Bell,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,12:30,Championship,Stoke,West Brom,John Busby,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,Championship,West Ham,Bristol City,Tom Parsons,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,Championship,Wolves,Millwall,Will Finnie,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,League 1,Bradford,AFC Wimbledon,Ben Atkinson,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,12:30,League 1,Burton,Reading,Carl Brook,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,League 1,Doncaster,Bromley,Scott Oldham,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,League 1,Huddersfield,Leyton Orient,Martin Coy,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,League 1,Luton,Wigan,Tom Reeves,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,League 1,MK Dons,Cambridge Utd,Ross Martin,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,League 1,Mansfield,Wycombe,Martin Woods,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,League 1,Notts County,Plymouth,Sunny Singh Gill,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,League 1,Oxford Utd,Blackpool,Andrew Humphries,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,League 1,Peterborough,Barnsley,Harrison Blair,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,12:30,League 1,Stevenage,Stockport,Richard Eley,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,League 2,Barnet,Northampton,George Laflin,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,League 2,Bristol Rovers,Accrington,David Rock,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,League 2,Cheltenham,Crewe,Scott Jackson,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,12:30,League 2,Chesterfield,Grimsby,Sebastian Stockbridge,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,League 2,Crawley,Newport,William Davis,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,League 2,Exeter,Rochdale,Niall Smith,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,League 2,Fleetwood,Swindon,Simon Mather,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,League 2,Oldham,Gillingham,Darren Drysdale,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,League 2,Rotherham,Walsall,Craig Hicks,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,League 2,Salford,Colchester,Edward Duckworth,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,15:00,League 2,Shrewsbury,Port Vale,Alan Young,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-12,12:30,League 2,Tranmere,York,Leigh Doughty,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-13,14:00,Championship,Lincoln,Norwich,Lewis Smith,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-15,19:45,League 1,Barnsley,MK Dons,Leigh Doughty,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-15,19:45,League 1,Doncaster,Oxford Utd,Oliver Mackey,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-15,19:45,League 1,Peterborough,Notts County,Alex Chilowicz,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-15,19:45,League 2,Colchester,Port Vale,Matthew Russell,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-17,20:00,League 2,Crewe,Salford,Stephen Parkinson,https://www.efl.com/news/2026/december/10/referee-appointments-11th---17th-december/,2026-12-10T16:16:04Z,
+2026-12-18,20:00,Championship,West Brom,Sheffield Utd,Matt Donohue,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-18,19:45,League 1,Cambridge Utd,Stevenage,Harrison Blair,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,12:30,Championship,Birmingham,West Ham,James Bell,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,12:30,Championship,Bristol City,Cardiff,Bobby Madley,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,Championship,Burnley,Stoke,Sam Allison,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,Championship,Derby,Lincoln,Steve Martin,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,Championship,Middlesbrough,Portsmouth,Farai Hallam,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,12:30,Championship,Millwall,Charlton,Andrew Kitchen,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,Championship,Norwich,Wolves,Tom Kirk,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,Championship,Southampton,Blackburn,Stuart Attwell,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,12:30,Championship,Swansea,Preston,Tim Robinson,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,12:30,Championship,Watford,Bolton,Ed Duckworth,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,Championship,Wrexham,QPR,Tom Reeves,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,League 1,AFC Wimbledon,Oxford Utd,Sam Mulhall,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,12:30,League 1,Barnsley,Huddersfield,Martin Woods,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,League 1,Blackpool,Burton,Michael Barlow,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,League 1,Bromley,Bradford,Matthew Russell,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,League 1,Leyton Orient,Notts County,Lewis Sandoe,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,League 1,Plymouth,Mansfield,Benjamin Speedie,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,League 1,Reading,Leicester,Craig Hicks,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,12:30,League 1,Sheffield Wed,Luton,Darren Drysdale,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,League 1,Stockport,MK Dons,Neil Hair,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,League 1,Wigan,Peterborough,Scott Jackson,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,League 1,Wycombe,Doncaster,Carl Brook,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,League 2,Accrington,Chesterfield,Ross Martin,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,League 2,Gillingham,Cheltenham,Sunny Singh Gill,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,League 2,Grimsby,Barnet,William Davis,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,League 2,Newport,Oldham,Callum Walchester,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,12:30,League 2,Northampton,Exeter,Zac Kennard-Kettle,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,League 2,Port Vale,Rotherham,Aaron Jackson,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,League 2,Rochdale,Bristol Rovers,Ollie Yates,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,League 2,Swindon,Tranmere,George Laflin,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,League 2,Walsall,Shrewsbury,Elliott Swallow,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-19,15:00,League 2,York,Crawley,Simon Mather,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-20,13:00,League 2,Colchester,Fleetwood,James Oldham,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-22,19:45,League 1,Mansfield,Leyton Orient,Ben Toner,https://www.efl.com/news/2026/december/17/referee-appointments--18---22-december/,2026-12-17T10:14:03Z,
+2026-12-26,15:00,Championship,Blackburn,Birmingham,Matt Corlett,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,12:30,Championship,Bolton,Burnley,Oliver Langford,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,Championship,Cardiff,Millwall,Simon Hooper,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,Championship,Charlton,Southampton,Elliot Bell,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,Championship,Lincoln,West Brom,Will Finnie,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,Championship,Portsmouth,Watford,John Busby,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,Championship,Preston,Derby,Ben Speedie,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,Championship,QPR,Bristol City,Gavin Ward,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,12:30,Championship,Sheffield Utd,Middlesbrough,Josh Smith,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,Championship,Stoke,Wrexham,David Webb,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,Championship,West Ham,Norwich,Rueben Ricardo,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,Championship,Wolves,Swansea,Lewis Smith,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 1,Bradford,Stockport,Thomas Parsons,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 1,Burton,Sheffield Wed,Scott Jackson,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 1,Doncaster,Wigan,Martin Coy,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 1,Huddersfield,Blackpool,Sebastian Stockbridge,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 1,Leicester,AFC Wimbledon,Jamie O'Connor,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 1,Luton,Bromley,Emily Heaslip,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 1,MK Dons,Leyton Orient,Oliver Mackey,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 1,Mansfield,Barnsley,Andrew Humphries,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 1,Notts County,Cambridge Utd,Jamie Robinson,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 1,Oxford Utd,Plymouth,Alan Young,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 1,Peterborough,Wycombe,Abigail Byrne,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 1,Stevenage,Reading,Kirsty Dowle,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 2,Barnet,Colchester,Dean Whitestone,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 2,Bristol Rovers,Walsall,Stephen Parkinson,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 2,Cheltenham,Port Vale,Richard Eley,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 2,Chesterfield,Northampton,Ollie Yates,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 2,Crawley,Gillingham,Ben Atkinson,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 2,Exeter,Newport,James Durkin,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 2,Fleetwood,Crewe,Martin Woods,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 2,Oldham,York,Scott Oldham,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 2,Rotherham,Rochdale,Dale Baines,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 2,Salford,Grimsby,Leigh Doughty,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 2,Shrewsbury,Swindon,Callum Jones,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,
+2026-12-26,15:00,League 2,Tranmere,Accrington,Niall Smith,https://www.efl.com/news/2026/december/21/referee-appointments--boxing-day/,2026-12-21T15:18:20Z,

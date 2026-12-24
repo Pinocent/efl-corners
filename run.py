@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 The update. No arguments, no third-party packages. Runs the same on a Mac
-or in GitHub Actions (every three hours there, and whenever the Mac syncs).
+or in GitHub Actions (every two hours there, and whenever the Mac syncs).
 
   1. downloads results (goals, corners, xG, shots, red cards) + the fixture list
   2. merges manual_results.csv for matches the feed hasn't published yet
@@ -22,6 +22,7 @@ from tracker import markets
 from tracker import sources
 from tracker.cards import CardModel, cards_of
 from tracker.flags import fixture_flags
+from tracker.late import results_late
 from tracker.legacy import independent_markets
 from tracker.model import PARAMS, Model, learn_movers
 from tracker import review, why
@@ -38,20 +39,9 @@ REFEREE_FILE = os.path.join(HERE, sources.REFEREE_FILE)
 STRICT, LENIENT = 1.10, 0.90   # referee factor at which the page calls a referee strict / lenient
 LEGACY_XLSX = os.path.join(HERE, "old version", "corners_tracker.xlsx")
 REVIEW_FILE = os.path.join(DATA, "self_review.json")
-PRICES_FILE = os.path.join(HERE, "skybet_prices.json")   # Sky Bet prices, from the nightly task
-LAST_SYNC_FILE = os.path.join(HERE, "last_sync.txt")   # written by sync_to_github.sh on the Mac
 TEMPLATE = os.path.join(HERE, "tracker", "dashboard.html")
 LOOKAHEAD_DAYS = 10     # predict every gameweek starting within this many days
 FIRST_SEASON = "1718"   # history goes back to here (cached after the first download)
-
-
-def last_sync():
-    """When the Mac's nightly task last reached GitHub (UTC, ISO), or "" if never."""
-    try:
-        with open(LAST_SYNC_FILE) as fh:
-            return fh.read().strip()
-    except OSError:
-        return ""
 
 
 def load_store():
@@ -360,9 +350,9 @@ def main():
     results, n_manual, skipped = sources.merge_results(
         official, sources.get_manual(MANUAL_FILE), known)
     if n_manual:
-        print(f"  {n_manual} Flashscore result(s) used until the feed catches up")
+        print(f"  {n_manual} ESPN result(s) used until the feed catches up")
     for s in skipped:
-        print(f"  ! Flashscore row not used - {s}")
+        print(f"  ! Result row not used - {s}")
 
     past = history(season)
     last = past[-1][1] if past else []
@@ -467,19 +457,12 @@ def main():
                 ref = refs_up.get((f["home"], f["away"]))
                 cards = card_model.predict(f, ref, adjust=adjust if adjust.any() else None)
                 new_rows.append(ev.to_row(f, p, today, cards=cards, cal=adjust.version if adjust.any() else ""))
-    # a re-made prediction keeps the Sky Bet prices already collected for it
+    # a re-made prediction keeps the Sky Bet prices already stored for it
     kept = {k: r["sb"] for k, r in store.items() if r.get("sb")}
     ev.upsert(store, new_rows, now)
     for k, sb in kept.items():
         if k in store and not store[k].get("sb"):
             store[k]["sb"] = sb
-    prices = None
-    if os.path.exists(PRICES_FILE):
-        with open(PRICES_FILE) as fh:
-            prices = json.load(fh)
-    n = ev.attach_prices(store, prices, now)
-    if n:
-        print(f"  Sky Bet prices for {n} calls (collected {prices.get('fetched', '?')[:16]})")
     review.save(REVIEW_FILE, state)
     sources.write_csv(PRED_FILE, sorted(store.values(), key=lambda r: (r["date"], r["model"], r["home"])),
                       ev.FIELDS)
@@ -581,8 +564,11 @@ def main():
                          "fpm": round(sum((m.get("hf") or 0) + (m.get("af") or 0) for m in ms) / len(ms), 1),
                          "season": sum(1 for m in results if m.get("ref") == r)})
     latest = {}
-    for m in official:
+    for m in results:
         latest[m["league"]] = max(latest.get(m["league"], date.min), m["date"])
+
+    # matches that should have a result by now; called-off ones aren't late
+    late = results_late(schedule, results, efl.postponed(apps, schedule, played), now)
 
     payload = {
         "meta": {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
@@ -592,7 +578,7 @@ def main():
                  "call": ev.CALL, "tag": ev.TAG, "book_line": ev.BOOK_LINE,
                  "card_line": ev.CARD_LINE, "strict": STRICT, "lenient": LENIENT,
                  "fixtures_source": fixture_status, "referees_source": efl_status,
-                 "last_sync": last_sync(),
+                 "results_late": late,
                  "checker": {"bars": accas.BANKER_BAR, "cap": accas.BANKER_CAP, "default": checker.DEFAULT_BAR}},
         "rounds": rinfo, "fixtures": fixtures, "reviews": reviews, "skill": skill,
         "rates": rates_now, "teams": team_table(results, model),

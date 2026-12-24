@@ -6,10 +6,7 @@ and League 2, logs every prediction, and marks it against the result.
 ## December 2026 rebuild: what changed
 
 - **Results with no Claude credits.** `espn_results.py` runs inside the GitHub
-  job (every 2 hours) and takes finished matches from ESPN's free feed into
-  `manual_results.csv`; the official feed replaces corners, goals and cards a
-  day or two later. The Mac's nightly Claude task is switched off and nothing
-  needs approving: the job commits and publishes by itself.
+  job and takes finished matches from ESPN's free feed (see "How results arrive").
 - **Market rules (user-confirmed), one place:** `MARKETS` / `offered()` in
   `tracker/evaluate.py`. League 2: no corner handicaps, no corner unders, no
   team corners. Championship and League 1: Sky Bet sets its own whole-number
@@ -18,8 +15,7 @@ and League 2, logs every prediction, and marks it against the result.
   Championship only. Acca legs never use handicaps.
 - **Today's bets** at the top of the Gameweek page: the next matchday's bets
   (team N+ corners, most corners, totals) with the model's chance (no odds), plus a 4-leg acca when four legs reach 85%.
-- Odds are not shown anywhere on the board: it gives model chances only, and you judge the price on Sky Bet. Sky Bet prices are no longer collected (Oddschecker blocks scripts), and odds fields are stripped from `data.json`.
-  Sections below about the nightly task and price checks are history.
+- Odds are not shown anywhere on the board: it gives model chances only, and you judge the price on Sky Bet. Sky Bet prices are no longer collected, and odds fields are stripped from `data.json`.
 
 ## Run it
 
@@ -29,64 +25,28 @@ and League 2, logs every prediction, and marks it against the result.
   `.github/workflows/update.yml` then republishes the dashboard, with no
   terminal involved. Pushing `manual_results.csv`, `referees.csv`,
   `last_sync.txt`, `run.py` or anything in `tracker/` starts a run straight
-  away, so the Mac's nightly sync (below) is what refreshes the board at about
-  22:35. GitHub's own timer runs it every three hours as a backstop, but it
-  starts scheduled runs when it has capacity: here they have started 4-8 hours
-  late or not at all. The "Updated" time on the page is when the build
-  actually ran.
+  away. The "Updated" time on the page is when the build actually ran.
 
 No packages to install. Python 3.9+ standard library only.
 
-## Nightly collection (Claude scheduled task)
+## How results arrive
 
-A scheduled task in the Claude desktop app, **EFL board: collect results,
-cards and referees**, runs every evening at 22:30 while the app is open (if
-the app is closed then, it runs the next time the app opens):
+Each GitHub run first runs `espn_results.py`, which finds matches from the last
+4 days with no result and appends finished ones from ESPN's public feed to
+`manual_results.csv` (goals, corners, cards, fouls, possession; no crosses or
+referee). The official football-data.co.uk feed replaces corners, goals and
+cards when it publishes them, usually a day or two later.
 
-1. `python3 collect_todo.py` lists EFL matches from the last 4 days that the
-   board has no result for, and the board's calls that need a Sky Bet price.
-   If both lists are empty, the task stops without opening a website.
-2. Two Haiku subagents run at once, each in its own browser tab:
-   - one runs `flashscore_stats.js` on flashscore.co.uk. It reads every
-     match's Summary and Stats pages in hidden frames (goals, corners, yellow
-     and red cards, fouls, possession, crosses, referee) and the task saves
-     the result as `flashscore_pending.json` (local only, not uploaded);
-   - one runs `skybet_prices.js` on oddschecker and saves `skybet_prices.json`.
-3. `python3 espn_check.py` checks that `flashscore_pending.json` is an exact
-   copy (it carries a checksum), sanity-checks every row, and compares goals,
-   corners and fouls with ESPN's public match feed. Matches where they
-   disagree go to a Sonnet subagent, which reads the Flashscore page itself;
-   a row is kept only if Sonnet's reading matches the script's.
-   `python3 espn_check.py --write` then appends the agreed and confirmed rows
-   to `manual_results.csv`. Nothing is typed into the CSV by hand.
-4. `./sync_to_github.sh` uploads the files, plus `last_sync.txt` (when it
-   ran), so there's always something to push, even on nights with no new data.
-   The push starts the cloud update, and the online board refreshes about two
-   minutes later.
-
-A run that stops to ask for approval, or gets stuck, blocks the next night's
-until it finishes or is stopped (one sat at a BBC Sport page for 25 hours).
-Open the task in the Scheduled list and approve it ("always allow", so it
-doesn't ask again) or stop it. The board shows "Nightly Flashscore check:
-nothing since ..." in its header once two days pass without a sync.
-
-The official results feed replaces the Flashscore corners, goals and cards
-when it publishes them, usually a day or two later. Possession, crosses and
-referees are kept.
+Runs are started by a timer on the Mac, which pushes `last_sync.txt` on match
+days at 17:20 and 22:20. GitHub's own two-hourly schedule is only a backstop:
+its runs actually start about 7 hours apart, up to 10. The page shows "N
+results late" when a match from the last 14 days still has no result 24 hours
+after kick-off.
 
 Cards are counted the way football-data counts them: a second yellow is one
 yellow and one red, and cards shown to players not on the pitch don't count.
-Checked on 26 matches from 7 and 14 November 2026, the script matched
-football-data on every goal, corner and foul. ESPN agreed on all 26 too. (On
-the 7 November Championship round, football-data's own card columns disagree
-with both Flashscore and ESPN.)
-
-Referees aren't browsed for: `tracker/efl.py` reads the EFL's appointment
-articles and football-data's fixtures file has the rest.
-
-To run it by hand: "Run now" on the task in the Claude app's Scheduled list,
-or double-click `Send Flashscore Results.command` after editing the CSVs
-yourself.
+To add or correct a result by hand, edit `manual_results.csv` and double-click
+`Send Flashscore Results.command`.
 
 ## Referee appointments and called-off matches
 
@@ -106,19 +66,6 @@ lists it under "fixtures called off". It gets a fresh prediction once
 rearranged. If the article names a club the board doesn't recognise, that day
 and division are left alone and the page says which name to add to
 `tracker/teams.py`.
-
-## Sky Bet price check
-
-Calls are made from the statistics alone, and only in markets Sky Bet offers for
-the division (`SKYBET` in `tracker/evaluate.py`: cards in the Championship only,
-no corner unders or home/away corners in League 2). On any night with calls in
-the next three days, the nightly task runs `skybet_prices.js` in the browser on
-oddschecker (which refuses anything but a browser) and saves Sky Bet's price for
-each call to `skybet_prices.json`. The cloud puts each price on its call, keeps
-the latest before kick-off and freezes it then, and the page shows whether the
-model's chance beats the price ("value") or not ("short"). The track record adds
-what £1 on each priced call would have made. "Both 4+ corners" has no single
-price: it's a bet builder of both sides' corners.
 
 ## Model changes, October 2026
 
@@ -288,12 +235,13 @@ review flags something. `python3 self_review.py` prints the latest review;
 |---|---|
 | `data/matches.csv` | Every result this season: gameweek, corners, goals, xG, shots, cards, fouls, referee |
 | `data/predictions.csv` | Every prediction and its calls, frozen at kick-off, with the result once known (`v3` = this model, `v2` = the old spreadsheet's) |
-| `manual_results.csv` | Flashscore numbers for matches the feed hasn't published yet (filled nightly by the scheduled task) |
-| `referees.csv` | Referee appointments for upcoming matches (filled nightly by the scheduled task) |
+| `manual_results.csv` | Results for matches the official feed hasn't published yet (added by `espn_results.py`, or by hand) |
+| `referees.csv` | Referee appointments added by hand |
 | `schedule_2627.csv` | The season's fixture list, saved on every good download; used when fixturedownload.com refuses the cloud |
-| `skybet_prices.json` | Sky Bet's latest prices for the upcoming calls (nightly task, `skybet_prices.js`) |
 | `managers.csv` | Manager changes since 2017-18, from Wikipedia (`tracker/managers.py`); used by `backtest.py` |
-| `last_sync.txt` | When the Mac last synced (written by `sync_to_github.sh`); pushing it rebuilds the board |
+| `last_sync.txt` | When the Mac last pushed (its match-day timer, or `sync_to_github.sh`); pushing it rebuilds the board |
+| `espn_results.py` | Adds finished results from ESPN to `manual_results.csv`, in the GitHub job |
+| `collect_todo.py` | Lists matches still needing a result or referee; `espn_results.py` uses it |
 | `efl_referees.csv` | The EFL's referee appointments, read from its news articles and saved (`tracker/efl.py`) |
 | `docs/index.html` | The dashboard: Gameweek, Track record, Teams and Referees views, every section a dropdown |
 | `backtest.py` | Replays every season since 2018-19: `python3 backtest.py` (corners and goals), `cards`, or `tune` / `cards-tune` to re-tune |

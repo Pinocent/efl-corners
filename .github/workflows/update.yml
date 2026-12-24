@@ -2,24 +2,22 @@ name: Update corners board
 
 on:
   schedule:
-    # Every two hours, at 20 past (UTC), covering UK kick-off and full-time hours. This is the
-    # backstop, not the main trigger: GitHub starts scheduled runs when it has
-    # capacity, and here they have started 4-8 hours late or not at all (the
-    # odd minute avoids the top-of-the-hour queue, which makes it worse). The
-    # dependable refresh is the Mac's nightly sync at 22:30, which pushes
-    # last_sync.txt and rebuilds the board within minutes.
+    # Every two hours, at 20 past (UTC). This is the backstop, not the main
+    # trigger: GitHub starts scheduled runs when it has capacity, and here they
+    # actually start about 7 hours apart, up to 10. The prompt trigger is the
+    # Mac's timer, which pushes last_sync.txt on match days at 17:20 and 22:20
+    # and rebuilds the board within minutes.
     - cron: "20 */2 * * *"
   workflow_dispatch: {}        # "Run workflow" button on GitHub
   push:
     branches: [main]       # a review branch never rebuilds or commits the board
     paths:
-      - manual_results.csv     # Flashscore results from the scheduled task
-      - referees.csv           # referee appointments from the scheduled task
-      - last_sync.txt          # the Mac's nightly sync, new data or not
+      - manual_results.csv     # results (ESPN's, or added by hand)
+      - referees.csv           # referee appointments added by hand
+      - last_sync.txt          # the Mac's match-day timer, new data or not
       - checkin.txt            # our check-ins with the model (self_review.py)
       - schedule_*.csv         # the fixture list, refreshed from the Mac
       - efl_referees.csv       # the EFL's referee appointments, refreshed from the Mac
-      - skybet_prices.json     # Sky Bet's prices for the calls, from the nightly task
       - run.py                 # a change to the model or the page rebuilds the
       - tracker/**             # board straight away, not at the next slot
 
@@ -35,6 +33,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main          # the latest main, even if this run waited behind another
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -54,7 +54,7 @@ jobs:
           git add data docs manual_results.csv $(ls schedule_*.csv efl_referees.csv 2>/dev/null)
           git diff --cached --quiet && exit 0
           git commit -m "Update $(date -u +%Y-%m-%d)"
-          # someone may have pushed (e.g. Flashscore results) while this ran
+          # someone may have pushed (e.g. the Mac's timer) while this ran
           for i in 1 2 3; do
             git pull --rebase -q origin main && git push && exit 0
             sleep 5

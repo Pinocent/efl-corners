@@ -400,30 +400,6 @@ def mark_bank(p):
     return legs
 
 
-def attach_prices(store, prices, now):
-    """
-    Sky Bet's price for each call (skybet_prices.json, collected in the browser
-    by the nightly task: skybet_prices.js) onto the stored predictions, as
-    {"market|pick": {odds, dec, at}}. The latest price before kick-off is
-    kept; from kick-off it's frozen with the rest of the row.
-    """
-    if not prices:
-        return 0
-    idx = {(r["date"], r["home"], r["away"]): r for r in store.values() if r["model"] == "v3"}
-    n = 0
-    for row in prices.get("rows", []):
-        d = dict(zip(prices["fields"], row))
-        r = idx.get((d["date"], d["home"], d["away"]))
-        if not r or started(r, now):
-            continue
-        sb = json.loads(r["sb"]) if r.get("sb") else {}
-        sb[f"{d['market']}|{d['pick']}"] = {"odds": d["odds"], "dec": round(float(d["decimal"]), 3),
-                                            "at": prices.get("fetched", "")}
-        r["sb"] = json.dumps(sb, separators=(",", ":"))
-        n += 1
-    return n
-
-
 def brier_block(rows, rates_for):
     """
     Brier score per market for the model vs the league-average rate as it

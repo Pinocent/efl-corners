@@ -166,7 +166,133 @@ class SavedCopy(unittest.TestCase):
         asked = []
         efl.get_appointments(self.cache, log=lambda *_: None, today=date(2026, 10, 10),
                              fetch=lambda url: asked.append(url) or self.fetch(url))
-        self.assertEqual(asked, [efl.NEWS_URL])
+        self.assertEqual(asked, [efl.SITEMAP_URL, efl.NEWS_URL])
+
+
+# 26 Dec 2026: no date headings at all; referees after a <br> or in the next
+# paragraph; the text block's keys in the newer order
+BODY_BOXING = """<h3>EFL Championship</h3>
+<p><strong>Bolton Wanderers v Burnley (12:30)</strong><br />Referee: Oliver Langford<br />Assistant Referees: A and B<br />Fourth Official: Declan Brown</p>
+<h3>Sky Bet League One</h3>
+<p><strong>Bradford City v Stockport County (15:00)</strong></p>
+<p><strong>Referee:</strong> Thomas Parsons<br /><strong>Assistant Referees:</strong> C and D<br /><strong>Fourth Official:</strong> R A</p>"""
+
+# 11-17 and 18-22 Dec 2026: matches as h5 headings, officials in a list or paragraph
+BODY_H5 = """<h3>Sky Bet Championship</h3>
+<h4>Friday 11 December 2026</h4>
+<h5>Bolton Wanderers v Wrexham (20:00)</h5>
+<ul><li>Referee: Gavin Ward</li><li>Assistant Referee 1: A</li><li>Fourth Official: B</li></ul>
+<h4>Saturday, 12th December 2026</h4>
+<h5>Burnley v Stoke City (15:00)</h5>
+<p><strong>Referee:</strong> Sam Allison<br /><strong>Fourth Official:</strong> C</p>"""
+
+# the older layout with each official in a paragraph of their own
+BODY_PARAGRAPHS = """<h3>Friday, 16 October 2026</h3>
+<h4>EFL Championship</h4>
+<p><strong>Burnley v Wolverhampton Wanderers (20:00)</strong></p>
+<p>Referee: Lewis Smith</p>
+<p>Assistants: A and B&nbsp;</p>
+<p>Fourth Official: Tom Reeves</p>"""
+
+
+def new_page(body, title, published="2026-12-21T15:18:20Z"):
+    js = json.dumps(body)[1:-1].replace("<", "\\u003C")
+    return ('<style>.a:before{content:""}</style><script>window.__NUXT__=(function(){return '
+            f'{{content:[{{rowData:{{widgetData:{{content:"{js}",imageKey:e}},widgetType:"TextBlockWidget"}}}}],'
+            f'postTitle:"{title}",publishedDateTime:"{published}"}}}}())</script>')
+
+
+def summary(rows):
+    return [(r["date"], r["league"], r["home"], r["referee"]) for r in rows]
+
+
+class DecemberLayouts(unittest.TestCase):
+    def test_boxing_day_takes_its_date_from_the_title(self):
+        p = new_page(BODY_BOXING, "Referee appointments: Boxing Day")
+        rows = efl.parse(efl.article_body(p), "2026-12-21T15:18:20Z", "Referee appointments: Boxing Day")
+        d = date(2026, 12, 26)
+        self.assertEqual(summary(rows), [(d, "Championship", "Bolton", "Oliver Langford"),
+                                         (d, "League 1", "Bradford", "Thomas Parsons")])
+        self.assertEqual({r["partial"] for r in rows}, {""})
+
+    def test_matches_as_headings(self):
+        self.assertEqual(summary(efl.parse(BODY_H5)),
+                         [(date(2026, 12, 11), "Championship", "Bolton", "Gavin Ward"),
+                          (date(2026, 12, 12), "Championship", "Burnley", "Sam Allison")])
+
+    def test_officials_in_separate_paragraphs(self):
+        rows = efl.parse(BODY_PARAGRAPHS)
+        self.assertEqual(summary(rows), [(date(2026, 10, 16), "Championship", "Burnley", "Lewis Smith")])
+        self.assertEqual(rows[0]["partial"], "")
+
+
+class NotCalledOffByMistake(unittest.TestCase):
+    D = date(2026, 10, 3)
+
+    def test_an_article_only_partly_read_is_not_trusted(self):
+        broken = BODY_HEADINGS.replace("Reading v Bradford City (15:00)", "Reading vs Bradford City (15:00)")
+        rows = efl.parse(broken)
+        self.assertEqual({r["partial"] for r in rows}, {"1"})
+        self.assertEqual(efl.postponed(rows, [fixture(self.D, "League 1", "Reading", "Bradford")]), set())
+
+    def test_more_missing_than_listed_is_not_trusted(self):
+        fixtures = [fixture(self.D, "League 1", h, a) for h, a in
+                    (("Barnsley", "MK Dons"), ("Luton", "Doncaster"), ("Wigan", "Stevenage"),
+                     ("Exeter", "Bromley"), ("Lincoln", "Orient"))]
+        self.assertEqual(efl.postponed(efl.parse(BODY_HEADINGS), fixtures), set())
+
+
+class Discovery(unittest.TestCase):
+    LEAGUE = "/news/2026/december/21/referee-appointments--boxing-day/"
+    IGNORED = ["/news/2026/december/14/referee-appointments--carabao-cup-quarter-final/",
+               "/news/2026/december/21/referee-appointments--jersey-mike-s-trophy/",
+               "/news/2026/december/21/referee-appointments--trophy/",
+               "/news/2026/october/20/carabao-cup-round-four-referee-appointments/",
+               "/news/2026/october/14/referee-appointments--/"]                  # too old
+
+    def setUp(self):
+        self.cache = os.path.join(tempfile.mkdtemp(), efl.FILE)
+        self.url = efl.SITE + self.LEAGUE
+        self.sitemap = "".join(f"<url><loc>https://efl.com{p}</loc></url>" for p in [self.LEAGUE] + self.IGNORED)
+        self.pages = {efl.SITEMAP_URL: self.sitemap, efl.NEWS_URL: "<p>no links</p>",
+                      self.url: new_page(BODY_BOXING, "Referee appointments: Boxing Day")}
+        self.asked = []
+
+    def fetch(self, url):
+        self.asked.append(url)
+        if url not in self.pages:
+            raise OSError("HTTP Error 403: Forbidden")
+        return self.pages[url]
+
+    def run_it(self, today=date(2026, 12, 24)):
+        self.asked, st = [], {}
+        rows = efl.get_appointments(self.cache, log=lambda *_: None, status=st, today=today, fetch=self.fetch)
+        return rows, st
+
+    def test_found_in_the_sitemap_and_cups_ignored(self):
+        rows, st = self.run_it()
+        self.assertEqual(self.asked, [efl.SITEMAP_URL, efl.NEWS_URL, self.url])
+        self.assertEqual((len(rows), st["status"], st["source"]), (2, "ok", "efl.com"))
+
+    def test_either_source_may_fail(self):
+        del self.pages[efl.NEWS_URL]
+        self.assertEqual(len(self.run_it()[0]), 2)
+        os.remove(self.cache)
+        del self.pages[efl.SITEMAP_URL]
+        self.pages[efl.NEWS_URL] = f'<a href="{self.LEAGUE}">x</a>'
+        self.assertEqual(len(self.run_it()[0]), 2)
+
+    def test_saved_and_finished_is_not_fetched_again(self):
+        self.run_it()
+        rows, st = self.run_it(today=date(2026, 12, 28))
+        self.assertNotIn(self.url, self.asked)
+        self.assertEqual((len(rows), st["status"]), (2, "ok"))
+
+    def test_no_recent_article_is_not_ok(self):
+        self.pages[efl.SITEMAP_URL] = "<urlset></urlset>"
+        self.assertEqual(self.run_it()[1]["status"], "no recent article")
+        self.pages = {}
+        self.assertEqual(self.run_it()[1]["status"], "unavailable")
 
 
 if __name__ == "__main__":

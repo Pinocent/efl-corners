@@ -1,6 +1,6 @@
 #!/bin/bash
 # Double-click to upload manual_results.csv and referees.csv to GitHub by hand.
-# (The scheduled Claude task does the same thing automatically.)
+# (Finished results also arrive by themselves: espn_results.py in the GitHub job.)
 cd "$(dirname "$0")" || exit 1
 echo ""
 ./sync_to_github.sh
